@@ -845,6 +845,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "svt_second_archive": MessageLookupByLibrary.simpleMessage("영기 보관실"),
     "svt_switch_slider_dropdown": MessageLookupByLibrary.simpleMessage("Slider/Dropdown 전환"),
     "switch_region": MessageLookupByLibrary.simpleMessage("서버 전환"),
+    "td_rankup": MessageLookupByLibrary.simpleMessage("보구 강화"),
     "team_block_ce": MessageLookupByLibrary.simpleMessage("제외 예장"),
     "team_block_servant": MessageLookupByLibrary.simpleMessage("제외 서번트"),
     "team_no_append_skill": MessageLookupByLibrary.simpleMessage("어펜드 스킬 제외"),

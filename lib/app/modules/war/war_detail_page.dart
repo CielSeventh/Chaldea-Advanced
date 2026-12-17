@@ -581,7 +581,14 @@ Widget addQuestCategoryTile({
 
   List<Widget> children = [];
 
-  void _addTile(String name, List<Quest> quests, {bool needSort = true}) {
+  QuestListMode defaultListMode = QuestListMode.none;
+  if (war?.id == WarId.rankup) {
+    defaultListMode = QuestListMode.servant;
+  } else if (war?.id == WarId.advanced) {
+    defaultListMode = QuestListMode.searchOnly;
+  }
+
+  void _addTile(String name, List<Quest> quests, {bool needSort = true, QuestListMode? mode}) {
     if (quests.isEmpty) return;
     children.add(
       ListTile(
@@ -589,7 +596,13 @@ Widget addQuestCategoryTile({
         trailing: Icon(DirectionalIcons.keyboard_arrow_forward(context)),
         onTap: () {
           router.push(
-            child: QuestListPage(title: name, quests: quests, needSort: needSort, war: war),
+            child: QuestListPage(
+              title: name,
+              quests: quests,
+              needSort: needSort,
+              war: war,
+              mode: mode ?? defaultListMode,
+            ),
           );
         },
       ),
@@ -638,8 +651,12 @@ Widget addQuestCategoryTile({
   } else {
     _addTile(S.current.high_difficulty_quest, difficultQuests);
   }
-  _addTile(S.current.interlude, interludeQuests);
-  _addTile('Selections', selectionQuests, needSort: false);
+  if (war?.id == WarId.interlude) {
+    _addTile(S.current.interlude, interludeQuests, mode: QuestListMode.servant);
+  } else {
+    _addTile(S.current.interlude, interludeQuests);
+  }
+  _addTile('Selections', selectionQuests, needSort: false, mode: QuestListMode.none);
 
   if (war?.id == WarId.chaldeaGate) {
     children.add(

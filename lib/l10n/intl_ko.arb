@@ -1019,7 +1019,7 @@
   "td_base_hits_hint": null,
   "td_cardcolor_hint": null,
   "td_cardnp_hint": null,
-  "td_rankup": null,
+  "td_rankup": "보구 강화",
   "td_solver_simple_mode": null,
   "td_solver_simple_mode_desc": null,
   "team": null,

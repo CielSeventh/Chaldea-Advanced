@@ -6,11 +6,18 @@ import 'package:chaldea/models/gamedata/mst_data.dart' show MasterDataManager;
 import 'package:chaldea/models/models.dart';
 import 'package:chaldea/packages/app_info.dart';
 import 'package:chaldea/packages/language.dart';
+import 'package:chaldea/packages/query.dart';
 import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
 import '../../app.dart';
+import '../common/filter_group.dart';
+import '../common/filter_page_base.dart';
 import '../mc/mc_quest.dart';
+import '../servant/filter.dart';
+import 'timeline_filter.dart';
+
+enum QuestListMode { none, servant, searchOnly }
 
 class QuestListPage extends StatefulWidget {
   final List<Quest> quests;
@@ -21,6 +28,7 @@ class QuestListPage extends StatefulWidget {
   final bool? groupByWar;
   final MasterDataManager? mstData;
   final void Function(int questId, Quest? quest)? onSelected;
+  final QuestListMode mode;
 
   const QuestListPage({
     super.key,
@@ -31,6 +39,7 @@ class QuestListPage extends StatefulWidget {
     this.groupByWar,
     this.mstData,
     this.onSelected,
+    this.mode = QuestListMode.none,
   }) : ids = const [];
 
   const QuestListPage.ids({
@@ -42,6 +51,7 @@ class QuestListPage extends StatefulWidget {
     this.groupByWar,
     this.mstData,
     this.onSelected,
+    this.mode = QuestListMode.none,
   }) : quests = const [];
 
   @override
@@ -54,9 +64,23 @@ class _QuestListPageState extends State<QuestListPage> {
   Set<int> allMapIds = {};
   int _selectedMapId = 0;
 
+  final Map<int, List<Servant>> _questServants = {};
+  final SvtFilterData _svtFilterData = SvtFilterData();
+  final FilterGroupData<TimelineUpgradeType> _upgradeType = FilterGroupData<TimelineUpgradeType>();
+  final TextEditingController _searchEditingController = TextEditingController();
+  final Query _query = Query();
+  bool _showSearchBar = false;
+
   @override
   void initState() {
     super.initState();
+    if (widget.mode == QuestListMode.servant) {
+      for (final svt in db.gameData.servantsNoDup.values) {
+        for (final questId in svt.relateQuestIds) {
+          _questServants.putIfAbsent(questId, () => []).add(svt);
+        }
+      }
+    }
     for (final quest in widget.quests) {
       allMapIds.add(quest.mapId);
     }
@@ -67,6 +91,12 @@ class _QuestListPageState extends State<QuestListPage> {
       }
     }
     allMapIds.remove(0);
+  }
+
+  @override
+  void dispose() {
+    _searchEditingController.dispose();
+    super.dispose();
   }
 
   @override
@@ -83,6 +113,10 @@ class _QuestListPageState extends State<QuestListPage> {
         final quest = allQuestsMap[questId];
         return quest != null && quest.mapId != _selectedMapId;
       });
+    }
+
+    if (widget.mode != QuestListMode.none) {
+      _removeHiddenQuestIds(questIds, allQuestsMap);
     }
 
     if (widget.needSort) {
@@ -269,6 +303,15 @@ class _QuestListPageState extends State<QuestListPage> {
       warQuestIds.putIfAbsent(db.gameData.quests[questId]?.warId ?? 0, () => []).add(questId);
     }
 
+    Widget? countHint;
+    if (widget.mode != QuestListMode.none) {
+      final totalCount = widget.quests.isEmpty ? widget.ids.length : widget.quests.length;
+      countHint = SearchableListState.defaultHintBuilder(
+        context,
+        S.current.list_count_shown_all(questIds.length, totalCount),
+      );
+    }
+
     Widget body;
     if (widget.groupByWar ?? warQuestIds.values.where((v) => v.length > 2).length > 1) {
       List<Widget> children = [];
@@ -293,10 +336,31 @@ class _QuestListPageState extends State<QuestListPage> {
           ),
         );
       }
+      if (countHint != null) {
+        children.insert(0, countHint);
+        if (questIds.length > 5) {
+          children.add(countHint);
+        }
+      }
       body = ListView.separated(
         separatorBuilder: (context, index) => const Divider(),
         itemBuilder: (context, index) => children[index],
         itemCount: children.length,
+      );
+    } else if (countHint != null) {
+      body = CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: countHint),
+          SliverList.separated(
+            separatorBuilder: (context, index) => const Divider(indent: 16, endIndent: 16, height: 4),
+            itemBuilder: (context, index) {
+              return buildQuest(questIds[index]);
+            },
+            itemCount: questIds.length,
+          ),
+          if (questIds.length > 5) SliverToBoxAdapter(child: countHint),
+          const SliverSafeArea(sliver: SliverPadding(padding: EdgeInsets.zero)),
+        ],
       );
     } else {
       body = ListView.separated(
@@ -311,10 +375,226 @@ class _QuestListPageState extends State<QuestListPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title ?? '${questIds.length} ${S.current.quest}'),
-        actions: [if (Language.isZH) buildPopupMenu(questIds, allQuestsMap)],
+        bottom: _showSearchBar ? _buildSearchBar() : null,
+        actions: [
+          if (widget.mode == QuestListMode.servant) ...[_buildFavoriteButton(), _buildFilterButton()],
+          if (widget.mode != QuestListMode.none) _buildSearchButton(),
+          if (Language.isZH) buildPopupMenu(questIds, allQuestsMap),
+        ],
       ),
       body: body,
     );
+  }
+
+  Widget _buildFavoriteButton() {
+    final favorite = _svtFilterData.favorite;
+    return IconButton(
+      icon: Icon(favorite.icon),
+      tooltip: favorite.shownName,
+      onPressed: () {
+        setState(() {
+          _svtFilterData.favorite = EnumUtil.next(FavoriteState.values, favorite);
+        });
+      },
+    );
+  }
+
+  Widget _buildFilterButton() {
+    return IconButton(
+      icon: const Icon(Icons.filter_alt),
+      tooltip: S.current.filter,
+      onPressed: () {
+        FilterPage.show(
+          context: context,
+          builder: (context) {
+            return ServantFilterPage(
+              filterData: _svtFilterData,
+              planMode: false,
+              showSort: false,
+              onChanged: (_) {
+                if (mounted) {
+                  setState(() {});
+                }
+              },
+              onReset: _resetServantFilter,
+              extraFilters: (context, update) {
+                return [
+                  FilterGroup<TimelineUpgradeType>(
+                    options: TimelineUpgradeType.values,
+                    values: _upgradeType,
+                    optionBuilder: (v) => Text(v.shownName),
+                    onFilterChanged: (v, _) {
+                      update();
+                    },
+                  ),
+                ];
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildSearchButton() {
+    return IconButton(
+      icon: Icon(_showSearchBar ? Icons.search_off : Icons.search),
+      tooltip: S.current.search,
+      onPressed: () {
+        setState(() {
+          _showSearchBar = !_showSearchBar;
+          if (!_showSearchBar) {
+            _searchEditingController.text = '';
+          }
+        });
+      },
+    );
+  }
+
+  PreferredSizeWidget _buildSearchBar() {
+    return SearchBar2(
+      controller: _searchEditingController,
+      onChanged: (s) {
+        EasyDebounce.debounce('quest_list_search_onchanged', const Duration(milliseconds: 300), () {
+          if (mounted) {
+            setState(() {});
+          }
+        });
+      },
+      onSubmitted: (s) {
+        FocusScope.of(context).unfocus();
+      },
+    );
+  }
+
+  void _resetServantFilter() {
+    _svtFilterData.favorite = FavoriteState.all;
+    _svtFilterData.region.reset();
+    if (_svtFilterData.priority.isNotEmpty) {
+      _svtFilterData.priority.reset();
+    }
+    _upgradeType.reset();
+  }
+
+  void _removeHiddenQuestIds(List<int> questIds, Map<int, Quest> allQuestsMap) {
+    _query.parse(_searchEditingController.text.trim());
+    final bool hasServantCondition = _hasServantCondition();
+    questIds.removeWhere((questId) {
+      return !_isQuestShown(questId, allQuestsMap[questId], hasServantCondition);
+    });
+  }
+
+  bool _hasServantCondition() {
+    if (_svtFilterData.favorite != FavoriteState.all) {
+      return true;
+    }
+    if (_upgradeType.isNotEmpty) {
+      return true;
+    }
+    if (_svtFilterData.priority.isNotEmpty) {
+      return true;
+    }
+    if (_svtFilterData.region.radioValue != null && _svtFilterData.region.radioValue != Region.jp) {
+      return true;
+    }
+    final int? bondValue = _svtFilterData.getBondValue();
+    if (bondValue != null && bondValue >= 0 && _svtFilterData.bondCompare.options.isNotEmpty) {
+      return true;
+    }
+    for (final group in _svtFilterData.groups) {
+      if (identical(group, _svtFilterData.effectScope)) {
+        continue;
+      }
+      if (identical(group, _svtFilterData.region) || identical(group, _svtFilterData.bondValue)) {
+        continue;
+      }
+      if (group.isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool _isQuestShown(int questId, Quest? quest, bool hasServantCondition) {
+    if (widget.mode == QuestListMode.searchOnly) {
+      return _query.match(_getQuestKeys(quest));
+    }
+    final servants = _questServants[questId];
+    if (servants == null || servants.isEmpty) {
+      if (hasServantCondition) {
+        return false;
+      }
+      return _query.match(_getQuestKeys(quest));
+    }
+    if (!_isAnyServantMatched(servants)) {
+      return false;
+    }
+    if (_upgradeType.isNotEmpty && !_upgradeType.matchAny(_getUpgradeTypes(questId, servants))) {
+      return false;
+    }
+    return _query.match(_getQuestAndServantKeys(quest, servants));
+  }
+
+  bool _isAnyServantMatched(List<Servant> servants) {
+    for (final svt in servants) {
+      if (ServantFilterPage.filter(_svtFilterData, svt)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Set<TimelineUpgradeType> _getUpgradeTypes(int questId, List<Servant> servants) {
+    final types = <TimelineUpgradeType>{};
+    for (final svt in servants) {
+      for (final skill in svt.skills) {
+        if (skill.svt.condQuestId == questId) {
+          types.add(TimelineUpgradeType.skill);
+        }
+      }
+      for (final td in svt.noblePhantasms) {
+        if (td.svt.condQuestId == questId) {
+          types.add(TimelineUpgradeType.np);
+        }
+      }
+    }
+    return types;
+  }
+
+  Iterable<String?> _getQuestKeys(Quest? quest) sync* {
+    if (quest == null) {
+      return;
+    }
+    yield* SearchUtil.getAllKeys(quest.lName);
+    yield quest.lDispName;
+  }
+
+  Iterable<String?> _getQuestAndServantKeys(Quest? quest, List<Servant> servants) sync* {
+    yield* _getQuestKeys(quest);
+    for (final svt in servants) {
+      yield* _getServantKeys(svt);
+    }
+  }
+
+  Iterable<String?> _getServantKeys(Servant svt) sync* {
+    yield svt.collectionNo.toString();
+    for (final name in svt.allNames) {
+      yield* SearchUtil.getAllKeys(Transl.svtNames(name));
+    }
+    yield* _getNicknameKeys(svt.extra.nicknames.cn, SearchUtil.getCN);
+    yield* _getNicknameKeys(svt.extra.nicknames.jp, SearchUtil.getJP);
+    yield* _getNicknameKeys(svt.extra.nicknames.na, SearchUtil.getEn);
+    yield* _getNicknameKeys(svt.extra.nicknames.tw, SearchUtil.getCN);
+    yield* _getNicknameKeys(svt.extra.nicknames.kr, SearchUtil.getKr);
+  }
+
+  Iterable<String?> _getNicknameKeys(List<String>? nicknames, String? Function(String) getter) sync* {
+    if (nicknames == null) {
+      return;
+    }
+    for (final nickname in nicknames) {
+      yield getter(nickname);
+    }
   }
 
   Widget buildPopupMenu(List<int> questIds, Map<int, Quest> allQuestsMap) {
