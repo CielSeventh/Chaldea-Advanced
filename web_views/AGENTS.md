@@ -1,114 +1,42 @@
-# AGENTS.md — web_views
+# 읽기 전용 계정 보고서
 
-本目录是 Chaldea 的 Web 视图子项目，为少数视觉型页面提供只读/分享渲染。
-它是 Flutter App 的补充；**不是** Flutter web 入口（根目录的 `web/` 才是）。
+이 디렉터리는 앱과 공유 페이지가 함께 쓰는 `chaldea-report`를 만든다. 루트의 `web/`은 Flutter 본체 진입점이다. 기본 보고서를 유지하고 Flutter 웹에 iframe 통신을 추가하지 않는다.
 
-## 先读
+## 작업 전 승인
 
-按顺序阅读，不要凭记忆改设计或数据契约：
+- 새 개발 환경 구성, 의존성 추가, 공유 디자인 변수·공용 부품 API 변경, 새 ARB 키, 앱 연결 확대·기본 진입 변경·클릭 연동, 운영 도메인·경로·배포 설정 변경은 먼저 사용자 승인을 받는다.
+- 공유 디자인 변수, 자료 필드·전송 형식, 추가 인증 자료·암호화 매개변수, 운영 URL 경로를 바꿀 때는 승인과 버전 구분이 모두 필요하다. 구버전 링크의 판독 여부를 확인한다.
+- 새 디자인은 실제 그림과 비식별 예제로 검토를 마친 뒤 제품 화면에 적용한다. 어두운 테마와 일괄 스크린샷은 따로 승인받는다. 이 디렉터리의 커밋 시점은 사용자가 결정한다.
 
-1. 根目录 [`../AGENTS.md`](../AGENTS.md)
-2. [`docs/handoff.md`](docs/handoff.md)（新会话从这里开始）
-3. [`docs/architecture.md`](docs/architecture.md)
-4. [`docs/data-contract.md`](docs/data-contract.md)
-5. [`docs/design-system.md`](docs/design-system.md)
-6. [`docs/scaffold.md`](docs/scaffold.md)
-7. [`docs/app-integration.md`](docs/app-integration.md)
-8. 需要解释“为什么”时读 [`docs/decisions.md`](docs/decisions.md)
-9. 需要状态时读 [`docs/roadmap.md`](docs/roadmap.md)
+## 화면과 디자인
 
-## 范围与阶段
+- Vite·React·TypeScript, CSS Modules, 공통 디자인 변수와 직접 그린 SVG를 쓴다. 자체 스타일을 강제하는 UI·차트 패키지를 도입하지 않는다. 코드 주석은 기본적으로 영어, 프로젝트 안내는 한국어로 쓴다.
+- `src/components`의 보고서 부품을 조합한다. 새 기본 부품은 공용 부품으로 먼저 만들고 실제 사용 변형을 미리보기에서 확인한다. 기존에 허용된 기본 역할은 `PageShell`, `Section`, `Card`, `Stat`, `Chart`, `Badge`, `RecordRow`, `Hero`, `Footer`다. 구현에 없는 이름의 부품을 가져오지 않는다.
+- 밝은 테마가 기본이다. 색상·간격·모서리·글자 크기·그림자는 공통 변수를 쓴다. `page-theme.css`에서는 강조색, 대표 영역 배경과 질감, 차트 팔레트를 조정한다. 테마 정의 밖의 색상 리터럴, 임의 글자 크기와 그림자, `!important`를 추가하지 않는다.
+- `master.figure`·`master.face`, 배너, `spotImage`, `svts[].image`의 상태 일러스트와 고정 도구 아이콘을 활용한다. 큰 일러스트를 작은 아이콘이나 글자로만 대체하지 않는다. `stats.fate-go.top`은 원칙만 참고하고 배치·코드·소재·색·서체를 복제하지 않는다.
+- 세 배치는 같은 계정 자료의 강조점을 바꾼다. 계정 전체 수치와 연도별 수치를 섞지 않는다. `ja, zh, zh_Hant, en, ko`만 지원하며 언어 선택은 화면에만 적용한다. 공용 문구는 ARB 허용 목록에서 가져오고 전용 문구는 `src/i18n/messages/`에서 관리한다.
 
-项目进度以 [`docs/roadmap.md`](docs/roadmap.md) 的 Status 为唯一来源；本文件不维护状态。
+## 자료와 통신
 
-- 第一个页面是 `chaldea-report`；`gacha` 后置。
-- App 报告的正式入口及平台回退见 [App 报告入口](docs/app-integration.md#2-app-报告入口)。
-- 未经用户明确批准，不要创建 `package.json`、`src/`、`dist`，不要安装依赖或初始化脚手架。
+- `fixtures/chaldea-report.example.json`은 합성 또는 비식별 자료만 쓴다. `fixtures/`와 `archive/`를 추적하지 않는다. 실사용자 자료·원문 친구 코드·계정 `userId`·기기 정보를 넣지 않는다. 친구 코드는 길이를 유지해 가리고 개별 카드의 `userSvtId`와 계정 ID를 구별한다. 원본 기록은 공개 URL에 넣지 않는다.
+- Dart 출력과 같은 필드명을 유지한다. 모든 입력은 `ReportData.parse`로 검사하고 React 텍스트 노드로 출력한다. `dangerouslySetInnerHTML`을 쓰지 않는다. 자료별 그림 주소는 `imageUrl` 검사를 거치고 고정 도구와 직업 아이콘은 `src/catalog`의 ID를 사용한다.
+- 로컬 HTML은 `chaldea-payload`에 평문 JSON을 Base64URL로 넣는다. 공유 링크는 `/view/chaldea-report/#v=1&kid=k1&d=…` 형태다. UTF-8 JSON → gzip → AES-256-GCM 순서로 처리하고 난수 12바이트와 암호문, 태그 16바이트를 이어 Base64URL로 만든다. 추가 인증 자료는 `chaldea|v=1|kid=k1|page=chaldea-report`다. `lang`은 본문에 둔다. 공개된 키이므로 접근 제한을 보장할 수 없다.
+- Android·iOS·macOS의 내장 보기에서 `ChaldeaReport`는 배치 변경을 알리고 `ChaldeaAssets`는 이미지 캐시를 조회한다. 5초 안에 응답이 없거나 저장된 이미지가 없으면 직접 요청으로 돌아간다. 자료를 삽입한 HTML에서는 `chaldeaReportCapture`를 등록해 앱이 긴 JPEG를 읽을 수 있게 한다. Windows의 외부 HTML은 앱이 이 함수를 호출할 수 없으므로 채널 없이도 표시해야 한다. 삽입 자료가 없는 일반 브라우저에서는 새 탭으로 JPEG를 열고 팝업을 열 수 없으면 원래 페이지에 저장 링크를 표시한다. 항목별 상세 이동은 `data-route` 표지만 유지하고 승인 전 이벤트나 사용자 정의 주소 호출을 추가하지 않는다.
 
-## 硬约束
+## 빌드와 확인
 
-- **工具链隔离**：Node / Vite / TypeScript / lint 配置只放在本目录；根目录不出现 `package.json`、`node_modules`、`dist`。
-- **产物只读**：`../res/web/*.html` 由构建脚本生成并由 Git 忽略；CI 在 Flutter 测试和发布之前生成并传递报告产物。
-- **无真实数据**：fixture 必须是合成或脱敏数据，不提交任何真实用户数据、好友码、userId。
-- **契约变更需批准**：共享 tokens、payload wire format、AAD 组成、加密参数、线上 URL 路径，任何变更都要升版本并取得用户确认。
-- **phase 1 无回调**：只允许埋 `data-route` 属性，不挂事件、不做 `postMessage`、不做自定义 scheme 跳转。
-- **web 端兜底**：Flutter web 继续使用原 Flutter 页面；不要为 web 端加 iframe 通信。
-- **本地化**：仅 5 个官方语言 `ja / zh / zh_Hant / en / ko`；语言切换只改本地状态，不改 URL。新增 ARB key 前先确认。
-- **默认浅色**：视觉为独立美术方向、浅色为规范；加深色变体需先确认，不得在页面里临时发明配色。
-- **不要 commit**：用户自己决定提交时机；本目录文档与产物都可能处于未提交状态。
-- **参考站不复制**：`https://stats.fate-go.top/` 只能提炼原则，不得复制布局、代码、素材、配色或字体。
-- **设计闸门**：按 [`docs/handoff.md`](docs/handoff.md) 的 Step 0–7 执行；未通过设计闸门不要进入生产实现。
-- **本地预览数据**：报告预览与历史样稿共用 `fixtures/chaldea-report.example.json`。样例生成与本地归档入口见 [`docs/fixtures.md`](docs/fixtures.md)。`fixtures/` 和 `archive/` 均由 Git 忽略。
-- **视觉资产**：设计和实现使用真实游戏素材，包括 `master.figure`、`master.face`、卡池 `banner`、
-  关卡 `spotImage`、`svts[].image`（`extraAssets.status` 立绘）和前端固定素材表中的道具图标。
-  禁止纯文字堆砌；小 icon 不能替代 status 立绘。
+Node 설정·설치·출력은 이 디렉터리에 둔다. 아래 명령은 `web_views/`에서 실행한다. 기존 설치가 준비된 환경에서는 설치 단계를 생략한다.
 
-## 技术栈
-
-- Vite + React + TypeScript
-- CSS Modules + 设计 tokens（不引入 MUI/AntD 等自带视觉语言的 UI 库）
-- `vite-plugin-singlefile`：每个页面输出一个自包含 HTML
-- 图表自绘 SVG（柱状、环图），不引入 Chart.js / ECharts
-- stylelint + eslint
-
-在 `web_views/` 运行本地工具链：
-
-```bash
+```sh
 nvm use
 pnpm install --frozen-lockfile
-pnpm run dev          # 根路径打开正式报告预览，读取本地样例 JSON
-pnpm run dev:report   # 启动同一开发服务，浏览器直接打开报告预览
-pnpm run build        # 输出 dist/<page>.html，并复制报告到 ../res/web/
 pnpm run lint
 pnpm run typecheck
-pnpm run i18n:export   # 手动刷新文案。构建、开发和类型检查会自动生成
+node --test tests/report-share.test.mjs
+pnpm run build
+cmp dist/chaldea-report.html ../res/web/chaldea-report.html
 ```
 
-## 页面与组件规则
-
-- 页面只能组合组件白名单中的组件：`PageShell`、`Section`、`Card`、`Stat`、`Chart`、`Badge`、`RecordRow`、`Hero`、`Footer`。
-- 新增视觉原语先加入组件库，再用报告预览核对实际使用的变体。
-- 允许每页通过 `page-theme.css` 覆盖 `--accent`、Hero 背景/纹理、图表色板；**不允许**页面内出现裸 hex、任意 `font-size`、非 token 阴影、`!important`。
-- 所有颜色、间距、圆角、字号必须来自 tokens；stylelint 会阻止裸值（`tokens.css` 与 `page-theme.css` 例外）。
-
-## 数据规则
-
-- Dart 和 TypeScript 使用相同的 payload 业务短名，保留用于区分的 ID。字段名及来源见 [数据契约](docs/data-contract.md)。
-- 实体携带内容 ID 与随数据变化的图片 URL。固定道具和图鉴职阶图标按前端目录中的 ID 在运行时拼接 URL。
-- 不传 `userId`、设备信息、原始 `friendCode`；好友码只传长度保持的遮罩值。
-- 分享链接默认只含聚合数据；逐条记录不进入公开 URL。
-- 渲染不可信 payload 时必须校验 schema；只通过 React 文本节点输出，禁止 `dangerouslySetInnerHTML`。
-
-## 加密规则
-
-- URL 形态：`/view/<page>/#v=1&kid=k1&d=<base64url(nonce||ciphertext||tag)>`。
-- AAD 固定为 `chaldea|v=<v>|kid=<kid>|page=<page>`；`lang` 在加密 payload 内，**不得**进入 URL 或 AAD。
-- 算法：`JSON → gzip → AES-256-GCM → base64url`；nonce 12 字节随机；tag 128-bit。
-- 本地 App 内渲染注入**明文 JSON**（非 secure context，不依赖 `crypto.subtle`）；线上分享页才走加密。
-- 密钥可被提取，只防随手篡改；不要声称这是访问控制。
-
-## 完成标准（每次改动）
-
-1. `pnpm run build` 成功，`../res/web` 产物与源码一致。
-2. 使用报告预览和适用的脱敏样例核对新增或修改的组件。
-3. 5 个官方语言的文案齐全（共享文案来自 ARB allowlist，页面专属文案在 `src/i18n/messages/`）。
-4. 没有裸色值、任意字号、真实用户数据。
-5. 变更说明包含：改了什么、为什么、验证过什么、哪些平台未验证。
-
-## UI 验证
-
-- 设计迭代默认检查一个浏览器和一套版式。排查布局 bug 或最终验收时再覆盖 Chromium、WebKit 和三套版式。
-- 按需截图，避免反复截取。批量截图前须取得用户批准。
-
-## 需要先确认的操作
-
-- 初始化脚手架、添加依赖
-- 修改共享 tokens 或组件 API
-- 修改 payload 字段 / wire format / AAD / 加密参数
-- 修改线上路径、域名、部署配置
-- 新增 ARB key
-- 接入 App、替换默认入口、加入点击回调
-
-## 注释语言
-
-代码注释默认英文；文档使用中文。
+- `pnpm run dev:report`로 미리보기를 열고 수동 번역 갱신은 `pnpm run i18n:export`를 사용한다. `vite-plugin-singlefile`이 페이지별 HTML을 만든다. `../res/web/*.html`은 생성 결과이므로 직접 수정하지 않는다. 예제 포함 빌드를 앱에 넣지 않는다.
+- 디자인 반복 작업은 브라우저 하나와 배치 하나로 확인한다. 배치 오류 조사와 최종 확인에서는 Chromium·WebKit 양쪽과 세 배치를 살핀다. 필요한 장면만 캡처한다.
+- 다섯 언어, 그림 누락, 잘못된 공유 주소, 좁은 폭, 배치 저장 후 재시작을 확인한다. 변경 내용·이유·검증 결과와 확인하지 못한 플랫폼을 구분해 보고한다.
