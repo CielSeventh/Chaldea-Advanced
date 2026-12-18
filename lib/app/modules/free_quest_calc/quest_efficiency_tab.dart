@@ -6,13 +6,15 @@ import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
 import '../quest/quest_card.dart';
+import 'quest_plan_tab.dart';
 
 enum _EfficiencySort { item, bond }
 
 class QuestEfficiencyTab extends StatefulWidget {
   final LPSolution? solution;
+  final ExpandedQuests expandedQuests;
 
-  const QuestEfficiencyTab({super.key, required this.solution});
+  const QuestEfficiencyTab({super.key, required this.solution, required this.expandedQuests});
 
   @override
   _QuestEfficiencyTabState createState() => _QuestEfficiencyTabState();
@@ -29,9 +31,34 @@ class _QuestEfficiencyTabState extends State<QuestEfficiencyTab> {
   FreeLPParams get params => widget.solution?.params ?? db.curUser.freeLPParams;
 
   @override
+  void initState() {
+    super.initState();
+    widget.expandedQuests.getListedQuestIds = getListedQuestIds;
+  }
+
+  @override
   void dispose() {
+    if (widget.expandedQuests.getListedQuestIds == getListedQuestIds) {
+      widget.expandedQuests.getListedQuestIds = null;
+    }
     super.dispose();
     _scrollController.dispose();
+  }
+
+  bool isListed(LPVariable variable) {
+    return filterItems.isEmpty ||
+        (matchAll && filterItems.every((e) => variable.detail.containsKey(e))) ||
+        (!matchAll && filterItems.any((e) => variable.detail.containsKey(e)));
+  }
+
+  Set<int> getListedQuestIds() {
+    final Set<int> questIds = {};
+    for (final variable in widget.solution?.weightVars ?? <LPVariable>[]) {
+      if (isListed(variable)) {
+        questIds.add(variable.name);
+      }
+    }
+    return questIds;
   }
 
   List<LPVariable> getSortedVars() {
@@ -109,16 +136,15 @@ class _QuestEfficiencyTabState extends State<QuestEfficiencyTab> {
       final int questId = variable.name;
       final Map<int, double> drops = variable.detail;
       final Quest? quest = db.gameData.getQuestPhase(questId) ?? db.gameData.quests[questId];
-      if (filterItems.isEmpty ||
-          (matchAll && filterItems.every((e) => variable.detail.containsKey(e))) ||
-          (!matchAll && filterItems.any((e) => variable.detail.containsKey(e)))) {
+      if (isListed(variable)) {
         children.add(
           Container(
             decoration: BoxDecoration(border: Border(bottom: Divider.createBorderSide(context))),
-            child: ValueStatefulBuilder<bool>(
+            child: ValueListenableBuilder<bool>(
               key: Key('eff_quest_$questId'),
-              initValue: false,
-              builder: (context, value) {
+              valueListenable: widget.expandedQuests.getRowNotifier(questId),
+              builder: (context, expanded, _) {
+                widget.expandedQuests.registerRow(questId, context);
                 double bondEff = getBondEff(variable);
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -141,10 +167,10 @@ class _QuestEfficiencyTabState extends State<QuestEfficiencyTab> {
                       onTap: quest == null
                           ? null
                           : () {
-                              value.value = !value.value;
+                              widget.expandedQuests.toggle(questId);
                             },
                     ),
-                    if (value.value && quest != null) QuestCard(quest: quest),
+                    if (expanded && quest != null) QuestCard(quest: quest),
                   ],
                 );
               },
@@ -218,6 +244,7 @@ class _QuestEfficiencyTabState extends State<QuestEfficiencyTab> {
                 filterItems.add(itemId);
               }
             });
+            widget.expandedQuests.listedQuestsChanged();
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -314,6 +341,7 @@ class _QuestEfficiencyTabState extends State<QuestEfficiencyTab> {
                 setState(() {
                   matchAll = !matchAll;
                 });
+                widget.expandedQuests.listedQuestsChanged();
                 EasyLoading.showToast(matchAll ? 'Contains All' : 'Contains Any');
               },
             ),
