@@ -4537,6 +4537,17 @@ class S {
     return Intl.message('Bronze Items', name: 'item_category_bronze', desc: '', locale: localeName, args: []);
   }
 
+  /// `Event Ascension`
+  String get item_category_event_ascension {
+    return Intl.message(
+      'Event Ascension',
+      name: 'item_category_event_ascension',
+      desc: '',
+      locale: localeName,
+      args: [],
+    );
+  }
+
   /// `Gem`
   String get item_category_gem {
     return Intl.message('Gem', name: 'item_category_gem', desc: '', locale: localeName, args: []);
@@ -4555,6 +4566,11 @@ class S {
   /// `Monument`
   String get item_category_monument {
     return Intl.message('Monument', name: 'item_category_monument', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Normal Items`
+  String get item_category_normal {
+    return Intl.message('Normal Items', name: 'item_category_normal', desc: '', locale: localeName, args: []);
   }
 
   /// `Piece`

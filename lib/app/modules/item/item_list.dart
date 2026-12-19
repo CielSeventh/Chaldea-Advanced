@@ -53,6 +53,7 @@ class ItemListPageState extends State<ItemListPage> with SingleTickerProviderSta
   bool useGrid = false;
 
   late TabController _tabController;
+  late final Future<S> _koreanCategoryStrings = S.load(Region.kr.language.locale);
 
   Map<ItemCategory, List<int>> categorized = {};
   final shownCategories = [
@@ -84,11 +85,49 @@ class ItemListPageState extends State<ItemListPage> with SingleTickerProviderSta
     _tabController.dispose();
   }
 
+  String _categoryLabel(ItemCategory category, S? koreanStrings) {
+    final translation = Transl.enums(category, (enums) => enums.itemCategory);
+    for (final region in Transl.preferRegions) {
+      if (region == Region.kr && koreanStrings != null) {
+        return _koreanCategoryLabel(category, koreanStrings);
+      }
+      final label = translation.maybeOf(region);
+      if (label != null) {
+        return label;
+      }
+    }
+    return translation.default_;
+  }
+
+  String _koreanCategoryLabel(ItemCategory category, S strings) {
+    switch (category) {
+      case ItemCategory.normal:
+        return strings.item_category_normal;
+      case ItemCategory.special:
+        return strings.item_category_special;
+      case ItemCategory.skill:
+        return strings.skill;
+      case ItemCategory.ascension:
+        return strings.ascension_up;
+      case ItemCategory.eventAscension:
+        return strings.item_category_event_ascension;
+      case ItemCategory.coin:
+        return strings.servant_coin;
+      case ItemCategory.event:
+        return strings.event;
+      case ItemCategory.other:
+        return strings.general_others;
+      case ItemCategory.itemSelectMonth:
+        return strings.exchange_ticket;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final strings = S.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(S.current.item),
+        title: Text(strings.item),
         leading: const MasterBackButton(),
         titleSpacing: 0,
         actions: <Widget>[
@@ -133,16 +172,18 @@ class ItemListPageState extends State<ItemListPage> with SingleTickerProviderSta
           ),
         ],
         bottom: FixedHeight.tabBar(
-          TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.center,
-            tabs: [
-              for (final category in shownCategories)
-                Tab(text: Transl.enums(category, (enums) => enums.itemCategory).l),
-            ],
-            onTap: (_) {
-              FocusScope.of(context).unfocus();
+          FutureBuilder<S>(
+            future: _koreanCategoryStrings,
+            builder: (context, snapshot) {
+              return TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.center,
+                tabs: [for (final category in shownCategories) Tab(text: _categoryLabel(category, snapshot.data))],
+                onTap: (_) {
+                  FocusScope.of(context).unfocus();
+                },
+              );
             },
           ),
         ),
