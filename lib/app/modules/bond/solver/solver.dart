@@ -295,6 +295,7 @@ class BondSolvedTeam {
     BondSolvedTeam best,
     List<BondSolvedTeam> groups, {
     int maxTeams = 20,
+    required bool ownedOnly,
     BondSolvedTeam Function(BondSolvedTeam)? normalize,
     required void Function(List<BondSolvedTeam>) onComplete,
   }) sync* {
@@ -317,7 +318,7 @@ class BondSolvedTeam {
       yield null;
       for (var p = 0; p < seed.slots.length; p++) {
         for (var kind = 0; kind < 3; kind++) {
-          choices.add(_substituteOneMember(seed, p, kind).iterator);
+          choices.add(_substituteOneMember(seed, p, kind, ownedOnly).iterator);
         }
       }
     }
@@ -341,6 +342,7 @@ class BondSolvedTeam {
   static Iterable<void> _rankedCandidateSteps(
     List<BondSolvedTeam> seeds, {
     required int maxTeams,
+    required bool ownedOnly,
     BondSolvedTeam Function(BondSolvedTeam)? normalize,
     required void Function(List<BondSolvedTeam>) onComplete,
   }) sync* {
@@ -361,6 +363,7 @@ class BondSolvedTeam {
         group.first,
         group,
         maxTeams: maxTeams - result.length,
+        ownedOnly: ownedOnly,
         normalize: normalize,
         onComplete: (value) => representatives = value.toList(),
       );
@@ -371,7 +374,7 @@ class BondSolvedTeam {
     onComplete(List.unmodifiable(result));
   }
 
-  static Iterable<BondSolvedTeam> _substituteOneMember(BondSolvedTeam team, int index, int kind) sync* {
+  static Iterable<BondSolvedTeam> _substituteOneMember(BondSolvedTeam team, int index, int kind, bool ownedOnly) sync* {
     final original = team.slots[index];
     BondSolvedTeam? replaced(int? servantId, int? limit, BondSolvedCe? ce1, BondSolvedCe? ce3) {
       final slot = BondSolvedSlot(
@@ -410,12 +413,12 @@ class BondSolvedTeam {
           continue;
         }
         if (member.servantId != null && !ownedServants.add(member.servantId!)) return null;
-        for (final ce in [member.equip1, member.equip3]) {
-          if (ce != null &&
-              BondCeIdentity.requiresUniqueOwnedIdentity(db.gameData.craftEssencesById[ce.id]!) &&
-              !ownedCes.add(BondCeIdentity.of(ce.id))) {
-            return null;
-          }
+        for (final (ce, fixed) in [(member.equip1, member.fixedEquip1), (member.equip3, member.fixedEquip3)]) {
+          if (ce == null) continue;
+          final restricted = ownedOnly
+              ? !fixed
+              : BondCeIdentity.requiresUniqueOwnedIdentity(db.gameData.craftEssencesById[ce.id]!);
+          if (restricted && !ownedCes.add(BondCeIdentity.of(ce.id))) return null;
         }
       }
       return BondSolvedTeam(team.totalBond, team.totalCost, slots);
@@ -556,7 +559,14 @@ class FormationBondSolver {
     this.formation,
     this.pruneDominatedCes, {
     this.forceStreamingCeFirst = false,
-  });
+  }) : _ownedOnly = option.favoriteSvtEquipOnly,
+       _ownedLimitBreaks = {
+         for (final entry in db.curUser.craftEssences.entries)
+           if (entry.value.status == CraftStatus.owned) entry.key: entry.value.limitCount == 4,
+       };
+
+  final bool _ownedOnly;
+  final Map<int, bool> _ownedLimitBreaks;
 
   final bool forceStreamingCeFirst;
 
@@ -615,6 +625,7 @@ class FormationBondSolver {
 
   final List<_SvtVariant> _svtVariants = [];
   final List<_CeVariant> _ceVariants = [];
+  final _reservedOwnedCes = <int>{};
   // A team with no free slot never loads a pool; that must stay distinguishable
   // from a pool that was loaded and came out empty.
   bool _loadedFreeSvts = false;
@@ -635,7 +646,7 @@ class FormationBondSolver {
       .where((slot) => !slot.supportType.isSupport && slot.svt != null && slot.grandSvt)
       .length;
   late final int _remainingGrands = (_grandRules?.ownedLimit(option.maxGrandServants) ?? 0) - _fixedOwnedGrands;
-  Set<int> _grandEligibleIds = const {};
+  final _grandEligibleIds = <int>{};
   List<List<int>> _grandLayouts = const [];
   _GrandFormationSearch? _preparedGrand;
 
@@ -898,7 +909,7 @@ class FormationBondSolver {
             slots[p] = third ? slots[p].copyWith(ce3: (chosen, variants)) : slots[p].copyWith(ce1: (chosen, variants));
           }
         } else if (fixed) {
-          if (BondCeIdentity.requiresUniqueOwnedIdentity(db.gameData.craftEssencesById[ce.id]!)) {
+          if (_ownedOnly || BondCeIdentity.requiresUniqueOwnedIdentity(db.gameData.craftEssencesById[ce.id]!)) {
             used.add(BondCeIdentity.of(ce.id));
           }
         } else {
@@ -911,7 +922,7 @@ class FormationBondSolver {
       final (p, third, candidates) = dimensions[index];
       for (final id in candidates.keys.toList()..sort()) {
         final identity = BondCeIdentity.of(id);
-        final restricted = BondCeIdentity.requiresUniqueOwnedIdentity(db.gameData.craftEssencesById[id]!);
+        final restricted = _ownedOnly || BondCeIdentity.requiresUniqueOwnedIdentity(db.gameData.craftEssencesById[id]!);
         if (restricted && !used.add(identity)) continue;
         final ce = BondSolvedCe(id, candidates[id]!);
         if (assign(index + 1)) {
@@ -1372,10 +1383,6 @@ class FormationBondSolver {
 
     if (needsFreeServant) yield* _loadFreeServantsSteps(released);
     if (_remainingGrands > 0 && needsFreeServant) {
-      _grandEligibleIds = {
-        for (final variant in _svtVariants)
-          if (variant.svt.status.favorite && variant.svt.status.grandSvt) variant.svt.id,
-      };
       _grandLayouts = _GrandFormationSearch.layouts(
         rules: _grandRules!,
         decks: decks,
@@ -1550,6 +1557,7 @@ class FormationBondSolver {
       yield* BondSolvedTeam._rankedCandidateSteps(
         [witness, ...seeds, if (equipment == null) ...retained],
         maxTeams: limit,
+        ownedOnly: _ownedOnly,
         normalize: _normalizeTeam,
         onComplete: (value) => proposed = value,
       );
@@ -1594,6 +1602,7 @@ class FormationBondSolver {
           witness,
           [for (final tie in search.ties) _expand(tie)],
           maxTeams: maxTies,
+          ownedOnly: _ownedOnly,
           normalize: _normalizeTeam,
           onComplete: (value) => ties = value,
         );
@@ -1665,6 +1674,7 @@ class FormationBondSolver {
           witness,
           search.ties,
           maxTeams: maxTies,
+          ownedOnly: _ownedOnly,
           normalize: _normalizeTeam,
           onComplete: (value) => ties = value,
         );
@@ -2009,9 +2019,15 @@ class FormationBondSolver {
         final releasedAt = svt.extra.getReleasedAt();
         if (releasedAt > 0 && releasedAt > quest.closedAt) continue;
       }
-      if (option.favoriteSvtOnly && !svt.status.favorite) continue;
-      if (option.maxBond > 0 && svt.status.bond >= option.maxBond) continue;
-      if (option.bondNotFullOnly && svt.status.isReachBondLimit) continue;
+      // Servant.status creates missing records and validates the stored plan in place.
+      final collectionNo = svt.id == kFrancescaSvtId ? 467 : svt.collectionNo;
+      final status = db.curUser.servants[collectionNo];
+      if (option.favoriteSvtOnly && status?.favorite != true) continue;
+      if (status != null) {
+        if (option.maxBond > 0 && status.bond >= option.maxBond) continue;
+        final bondLimit = status.cur.bondLimit.clamp(kBondLvDefaultMax, kBondLvMax);
+        if (option.bondNotFullOnly && status.bond >= bondLimit) continue;
+      }
       final effects = _eventEffects(svt);
       final campaign = _campaignRate(svt.id);
       final limits = _svtLimits(svt);
@@ -2024,6 +2040,9 @@ class FormationBondSolver {
         final key = '$cost|${traits.join(',')}';
         if (!seen.add(key)) continue;
         _svtVariants.add(_SvtVariant(svt, limit, cost, traits, effects, campaign));
+      }
+      if (_remainingGrands > 0 && seen.isNotEmpty && status != null && status.favorite && status.grandSvt) {
+        _grandEligibleIds.add(svt.id);
       }
     }
   }
@@ -2039,7 +2058,7 @@ class FormationBondSolver {
         final ce = db.gameData.craftEssencesById[id];
         if (ce == null || (released != null && !released.contains(id))) continue;
         eligible.add(id);
-        if (db.curUser.craftEssences[ce.collectionNo]?.favorite == true) owned.add(id);
+        if (_ownedLimitBreaks.containsKey(ce.collectionNo)) owned.add(id);
       }
       eligible.sort();
       owned.sort();
@@ -2051,15 +2070,15 @@ class FormationBondSolver {
       if (ce.collectionNo <= 0) continue;
       if (BondCeIdentity.excluded(ce.id, option.excludedCes)) continue;
       if (skippedFamilyIds.contains(ce.id)) continue;
-      // favoriteSvtEquipOnly keeps only owned CEs. It gates what an owned
-      // servant may wear, not a support slot: a support borrows its CE from
-      // someone else, so the user's ownership says nothing about it.
-      final canOwn = !option.favoriteSvtEquipOnly || db.curUser.craftEssences[ce.collectionNo]?.favorite == true;
+      final recordedLb = _ownedLimitBreaks[ce.collectionNo];
       if (released != null && !released.contains(ce.id)) continue;
       for (final lb in [false, true]) {
         yield null;
         final variant = _ceVariant(ce, lb);
-        final ownEligible = canOwn && variant.ownEffects.isNotEmpty && variant.ownEffects.every(_isFreeCeEffect);
+        final ownEligible =
+            (!_ownedOnly || lb == recordedLb) &&
+            variant.ownEffects.isNotEmpty &&
+            variant.ownEffects.every(_isFreeCeEffect);
         final supportEffects = variant.supportEffects.where(_isFreeCeEffect).toList();
         if (!ownEligible && supportEffects.isEmpty) continue;
         _ceVariants.add(_CeVariant(ce, lb, ownEligible ? variant.ownEffects : const [], supportEffects));
@@ -2081,7 +2100,7 @@ class FormationBondSolver {
       if (variant.ownEffects.isEmpty) continue;
       if (variant.ownEffects.any((effect) => effect.hasTargetCondition)) {
         traitRestricted.add(variant.ce.id);
-      } else if (BondCeIdentity.requiresUniqueOwnedIdentity(variant.ce)) {
+      } else if (_ownedOnly || BondCeIdentity.requiresUniqueOwnedIdentity(variant.ce)) {
         limited.add(variant.ce.id);
       } else {
         repeatable.add(variant.ce.id);
@@ -2112,6 +2131,9 @@ class FormationBondSolver {
       for (final equip in [deck.equip1, if (grand) deck.equip3]) {
         yield null;
         if (equip.ce == null) continue;
+        if (_ownedOnly && !deck.supportType.isSupport) {
+          _reservedOwnedCes.add(BondCeIdentity.of(equip.ce!.id));
+        }
         final variant = _ceVariant(equip.ce!, equip.limitBreak);
         _allEffects.addAll(variant.ownEffects);
         _allEffects.addAll(variant.supportEffects);
@@ -2205,14 +2227,15 @@ class FormationBondSolver {
       yield null;
       final supportEffect = _freeCeContribution(variant.supportEffects);
       final supportSignature = supportEffect.signature;
-      if (!ownEffect.isZero) {
+      if (!ownEffect.isZero && !_reservedOwnedCes.contains(BondCeIdentity.of(variant.ce.id))) {
+        final ownRepeatable = !_ownedOnly && repeatable;
         final ownEffects = List<_Contribution>.unmodifiable(List.filled(_profiles.length, ownEffect));
         // Preserve the full matrix key; serialize each identical row only once.
         final ownSignature = ownEffect.signature;
         final key =
             '${variant.ce.cost}|${List.filled(_profiles.length, ownSignature).join(';')}'
-            '|${List.filled(_profiles.length, supportSignature).join(';')}|$repeatable';
-        final cls = owned.putIfAbsent(key, () => _CeClass(variant.ce.cost, ownEffects, {}, repeatable: repeatable));
+            '|${List.filled(_profiles.length, supportSignature).join(';')}|$ownRepeatable';
+        final cls = owned.putIfAbsent(key, () => _CeClass(variant.ce.cost, ownEffects, {}, repeatable: ownRepeatable));
         cls.limitBreaks[variant.ce.id] = cls.limitBreaks[variant.ce.id] == true || variant.lb;
       }
       if (supportEffect.teamRates.any((v) => v != 0) || supportEffect.teamValues.any((v) => v != 0)) {

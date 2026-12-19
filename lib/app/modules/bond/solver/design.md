@@ -1,6 +1,6 @@
 # Formation bond 最大羁绊求解器：精确算法设计
 
-状态：礼装优先的精确快路径、通用分支定界回退、可取消的原生平台进度流、独立 Formation Bond 页的 Input／Results 标签及验证用例已实现。本文是算法的设计依据。礼装重复性规则已按本轮讨论整理为 §2.2：特性礼装、两个等价组及两个指定 ID 受限，普通 5%／2.5%／2% 可重复。身份分组、两条算法的容量／匹配、代表分配、固定冲突提示及纯算法回归已同步。无论使用哪条路径，都必须依 `provenOptimal` 区分已证明的最大值和最佳已知队伍。
+状态：礼装优先的精确快路径、通用分支定界回退、可取消的原生平台进度流、独立 Formation Bond 页的 Input／Results 标签及验证用例已实现。本文是算法的设计依据。身份分组、两条算法的容量／匹配、代表分配、固定冲突提示及纯算法回归已同步。无论使用哪条路径，都必须依 `provenOptimal` 区分已证明的最大值和最佳已知队伍。
 
 读者：实现、评审和测试此功能的开发者。本文同时定义求解语义、预处理、搜索、结果接口和可验证的正确性条件。
 
@@ -68,14 +68,18 @@ Formation Bond 是独立于 Bond Bonus 查阅页的模块，提供 `Input` 和 `
 
 同一自有从者 ID 在全队最多出现一次，即使它的不同灵基属于不同效果类。这条从者约束与下述礼装规则独立。
 
-### 礼装重复性规则
+### 예장 중복과 보유 필터
+
+이 문서에서 일반 예장의 반복 사용과 두 돌파 상태 검토는 본인의 `favoriteSvtEquipOnly`를 끈 경우와 지원에 적용한다. 필터를 켜면 요청 시점의 도감에서 `CraftStatus.owned`인 예장마다 한 장을 가정한다. `limitCount`가 4이면 풀돌, 0–3이면 미풀돌 효과만 사용한다. 그 상태에서 효과가 없으면 자동 후보에서 제외한다.
+
+본인의 첫 번째 칸과 활성 관위 세 번째 칸은 장수를 공유한다. 고정한 일반 예장은 여러 장이어도 각각의 돌파 상태를 그대로 유지하고, 고정한 ID와 묶음은 자동 배정에서 제외한다. 기존 고유·묶음 충돌 검사와 지원의 독립성은 유지한다. 후보 수는 고정분을 빼기 전에 세며 특성 대상은 `traitRestricted`, 나머지는 `limited`로 표시한다. 효과가 같은 예장도 서로 다른 ID를 남겨 두 탐색 경로와 후보 교체·보충에서 실제로 배정할 수 있는 장수를 사용한다.
 
 “固定／空位”只看该礼装槽是否已指定礼装，与从者是否固定无关。**单个身份最多一张，不等于整个效果类最多一张**。自有身份池覆盖参与求解位置的 equip1 与生效的 Grand equip3；equip2、不生效的 equip3 和位置上限外的槽不参与。助战与自有独立，可以各带一张相同身份的礼装；同一助战自身的 equip1／equip3 仍检查受限身份。
 
 | 礼装类型 | 自有固定位置 | 自有空位自动选择 |
 | --- | --- | --- |
 | 无羁绊效果，如 9408940 | 同 ID 可重复，不检查 | 不进入自由羁绊礼装候选 |
-| 普通通用全体 +5%、+2.5%、+2%（不含下列指定 ID／组） | 同 ID 可重复，不检查 | 同代表 ID 可重复，不按不同 ID 数限制张数 |
+| 일반 범용 +5%, +2.5%, +2% 예장 | 같은 ID도 여러 칸 고정 가능 | 보유 필터를 켜면 고정하지 않은 ID당 한 장, 끄면 반복 가능 |
 | 有目标特性要求的羁绊礼装 | 同身份重复则提示队伍不合法 | 避开固定占用，同身份最多一张 |
 | 英灵肖像 +50，CollectionNo 99–108 | 整组最多一张 | 整组最多一张，并避开固定占用 |
 | 英灵逢魔，FSN 从者 +10%，CollectionNo 1973–1979 | 整组最多一张 | 整组最多一张，并避开固定占用 |
@@ -106,21 +110,20 @@ Formation Bond 是独立于 Bond Bonus 查阅页的模块，提供 `Input` 和 `
 
 #### 固定输入与自动补位
 
-受限固定礼装先做重复验证，重复时明确提示队伍不合法，并指出冲突位置／礼装；不启动搜索，也不把它包装为搜索完成后的“无可行队伍”。验证通过后，其身份登记为自动选择的禁用项。普通 5%／2.5%／2% 与无羁绊礼装不登记。
+受限固定礼装先做重复验证，重复时明确提示队伍不合法，并指出冲突位置／礼装；不启动搜索，也不把它包装为搜索完成后的“无可行队伍”。验证通过后，其身份登记为自动选择的禁用项。
 
 ```text
 restricted(ce) = hasRecipientTraitBondEffect(ce)
                  or ce.id in explicitlyRestrictedIds
                  or ce.id in anEquivalenceGroup
 reserved = set()
-for each fixed owned CE where restricted(ce):
-  if identity(ce) in reserved: reportInvalidFormation() // before search
+for each fixed owned CE where ownedOnly or restricted(ce):
+  if restricted(ce) and identity(ce) in reserved: reportInvalidFormation() // before search
   reserved.add(identity(ce))
 added = set()
-for each automatically selected owned CE where restricted(ce):
+for each automatically selected owned CE where ownedOnly or restricted(ce):
   if identity(ce) in reserved or identity(ce) in added: reject this selection
   added.add(identity(ce))
-// Non-bond CEs and ordinary generic 5% / 2.5% / 2% CEs do not participate.
 ```
 
 每个允许存在的佩戴实例仍独立保留实际效果、COST 与展示数据，效果归并不能丢失份数。普通 5%／2.5%／2% 可用同一代表重复佩戴，不受可用不同 ID 数量限制，只受可用装备槽、COST 等约束；固定的普通通用礼装也不减少自动选择名额。代表仍须满足自由候选的 region、持有、自定义排除等筛选。

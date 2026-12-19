@@ -109,6 +109,126 @@ void main() {
     return ce;
   }
 
+  void resetInventory() {
+    final inventory = db.curUser.craftEssences;
+    final previous = Map.of(inventory);
+    inventory.clear();
+    addTearDown(() {
+      inventory
+        ..clear()
+        ..addAll(previous);
+    });
+  }
+
+  test('Gran Cavallo uses one owned copy at the recorded limit break', () {
+    resetInventory();
+    final ce = db.gameData.craftEssencesById.values.singleWhere((ce) => ce.collectionNo == 1149);
+    expect(CeBondEffect.extractAll(ce, true, quest, support: false).single.rate, 50);
+    expect(CeBondEffect.extractAll(ce, false, quest, support: false).single.rate, 10);
+    final input = BattleTeamSetup();
+    final fixed = formation();
+    for (var p = 0; p < 2; p++) {
+      input.svts[p] = PlayerSvtData.svt(fixed.svts[p].svt!);
+    }
+    final option = options()
+      ..maxServants = 2
+      ..favoriteSvtEquipOnly = true
+      ..excludedCes = (db.gameData.craftEssencesById.keys.toSet()..remove(ce.id));
+    final inventory = db.curUser.craftEssences;
+    for (final (status, score, copies) in [
+      (CraftStatus(status: CraftStatus.owned, limitCount: 4), 2100, 1),
+      (CraftStatus(status: CraftStatus.owned, limitCount: 3), 2020, 1),
+      (CraftStatus(status: CraftStatus.owned), 2020, 1),
+      (CraftStatus(status: CraftStatus.met), 2000, 0),
+      (CraftStatus(), 2000, 0),
+      (null, 2000, 0),
+      (null, 2200, 2),
+    ]) {
+      inventory.clear();
+      if (status != null) inventory[1149] = status;
+      option.favoriteSvtEquipOnly = copies != 2;
+      for (final fast in [false, true]) {
+        final result = solve(input, option, fast: fast);
+        expect(result.best!.totalBond, score);
+        final worn = result.best!.slots.where((slot) => slot.equip1 != null);
+        expect(worn, hasLength(copies));
+        for (final slot in worn) {
+          expect(slot.equip1!.id, ce.id);
+          expect(slot.equip1!.limitBreak, score != 2020);
+        }
+        expect(result.candidateCes!.limited, copies == 1 ? [ce.id] : isEmpty);
+        expect(result.candidateCes!.repeatable, copies == 2 ? [ce.id] : isEmpty);
+        checkScores(result, input, option, quest);
+        expect(inventory.length, status == null ? 0 : 1);
+      }
+    }
+  });
+
+  test('owned copies preserve duplicate pins, equivalent IDs and independent supports', () {
+    resetInventory();
+    final team = formation();
+    final ces = genericBondCeIds.map((id) => db.gameData.craftEssencesById[id]!).toList();
+    final trait = targetedEquip(1);
+    for (final ce in [...ces, trait]) {
+      db.curUser.craftEssences[ce.collectionNo] = CraftStatus(status: CraftStatus.owned, limitCount: 4);
+    }
+    team.svts[0].equip1 = SvtEquipData(ce: ces.first, limitBreak: false);
+    team.svts[1].equip1 = SvtEquipData(ce: ces.first, limitBreak: true);
+    for (final slot in team.svts.skip(2)) {
+      slot.equip1 = SvtEquipData();
+    }
+    team.svts.last.supportType = SupportSvtType.friend;
+    final option = options()
+      ..favoriteSvtEquipOnly = true
+      ..excludedCes = (db.gameData.craftEssencesById.keys.toSet()..removeAll(genericBondCeIds));
+    for (final fast in [false, true]) {
+      final result = solve(team, option, fast: fast);
+      expect(result.candidateCes!.limited, genericBondCeIds);
+      expect(result.candidateCes!.repeatable, isEmpty);
+      expect(result.best!.slots.last.equip1!.id, ces.first.id);
+      for (final candidate in [result.best!, ...result.ties, ...result.candidates]) {
+        final slots = candidate.slots;
+        expect(slots.take(2).map((s) => s.equip1!.id), [ces.first.id, ces.first.id]);
+        expect(slots.take(2).map((s) => s.equip1!.limitBreak), [false, true]);
+        final free = slots.skip(2).take(3).map((slot) => slot.equip1?.id).whereType<int>();
+        expect(free, isNot(contains(ces.first.id)));
+        expect(free.toSet().length, free.length);
+      }
+      expect(
+        result.best!.slots.skip(2).take(3).map((s) => s.equip1?.id),
+        unorderedEquals([ces[1].id, ces[2].id, null]),
+      );
+      checkScores(result, team, option, quest);
+    }
+    option.excludedCes.remove(trait.id);
+    expect(solve(team, option).candidateCes!.traitRestricted, [trait.id]);
+  });
+
+  test('an empty servant slot reserves its pinned CE before automatic assignment', () {
+    resetInventory();
+    final team = formation();
+    final svt = team.svts.first.svt!;
+    final ce = db.gameData.craftEssencesById[genericBondCeIds.first]!;
+    team.svts[0] = PlayerSvtData.base()..equip1 = SvtEquipData(ce: ce, limitBreak: false);
+    team.svts[1].equip1 = SvtEquipData();
+    final option = options()
+      ..maxServants = 2
+      ..favoriteSvtEquipOnly = true
+      ..excludedSvts = (db.gameData.servantsById.keys.toSet()..remove(svt.id))
+      ..excludedCes = (db.gameData.craftEssencesById.keys.toSet()..remove(ce.id));
+    for (final owned in [false, true]) {
+      if (owned) db.curUser.craftEssences[ce.collectionNo] = CraftStatus(status: CraftStatus.owned, limitCount: 4);
+      for (final fast in [false, true]) {
+        final result = solve(team, option, fast: fast);
+        expect(result.best!.slots.first.equip1!.id, ce.id);
+        expect(result.best!.slots.first.equip1!.limitBreak, isFalse);
+        expect(result.best!.slots.last.equip1, isNull);
+        expect(result.candidateCes!.limited, owned ? [ce.id] : isEmpty);
+        checkScores(result, team, option, quest);
+      }
+    }
+  });
+
   test('both restricted families are complete, effect-equivalent and share exclusions', () {
     expect(BondCeIdentity.of(9308080), 9308080);
     final ranges = [(99, 108), (1973, 1979)];
@@ -188,6 +308,7 @@ void main() {
       team.svts[0].equip1 = SvtEquipData(ce: db.gameData.craftEssencesById[ids[0]], limitBreak: true);
       team.svts[1].equip1 = SvtEquipData(ce: db.gameData.craftEssencesById[ids[1]], limitBreak: true);
       final option = options();
+      expect(() => solve(team, option.copy()..favoriteSvtEquipOnly = true), throwsA(isA<BondFormationException>()));
       expect(
         () => FormationBondSolver.validateFixedCes(formation: team, quest: quest, maxServants: 6),
         throwsA(
@@ -1115,6 +1236,9 @@ void main() {
       ..favoriteSvtEquipOnly = true
       ..excludedCes = (db.gameData.craftEssencesById.keys.toSet()..remove(borrowed.id));
     final result = solve(team, option);
+    expect(result.candidateCes!.limited, isEmpty);
+    expect(result.candidateCes!.traitRestricted, isEmpty);
+    expect(result.candidateCes!.repeatable, isEmpty);
     // A support borrows from someone else, so the user's collection says
     // nothing about it and the one remaining CE still fits.
     expect(result.best!.slots[0].equip1?.id, borrowed.id);

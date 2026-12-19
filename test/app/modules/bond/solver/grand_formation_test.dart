@@ -141,6 +141,74 @@ void main() {
     }
   });
 
+  test('owned CE is shared across active Grand slots only', () async {
+    final svt = db.gameData.servantsById.values.firstWhere((s) => s.collectionNo > 0 && s.isUserSvt && s.cost == 16);
+    final ce = db.gameData.craftEssencesById[9403990]!;
+    final inventory = db.curUser.craftEssences;
+    final previous = Map.of(inventory);
+    final saved = (svt.status.favorite, svt.status.grandSvt);
+    addTearDown(() {
+      inventory
+        ..clear()
+        ..addAll(previous);
+      svt.status
+        ..favorite = saved.$1
+        ..grandSvt = saved.$2;
+    });
+    svt.status
+      ..favorite = true
+      ..grandSvt = true;
+    inventory[ce.collectionNo] = CraftStatus(status: CraftStatus.owned, limitCount: 4);
+    final option = FormationBondOption(
+      maxServants: 1,
+      maxCost: svt.cost + ce.cost,
+      maxBond: 0,
+      enableEvent: false,
+      frontlineBonus: false,
+      favoriteSvtEquipOnly: true,
+      excludedSvts: db.gameData.servantsById.keys.toSet()..remove(svt.id),
+      excludedCes: db.gameData.craftEssencesById.keys.toSet()..remove(ce.id),
+    );
+    final team = BattleTeamSetup();
+    team.svts[1].equip1 = SvtEquipData(ce: ce);
+    team.svts[0].equip2 = SvtEquipData(ce: ce);
+    team.svts[0].equip3 = SvtEquipData(ce: ce);
+    for (final cap in [0, 6]) {
+      option.maxGrandServants = cap;
+      for (final fast in [false, true]) {
+        final results = await FormationBondSolver.solveProgressively(
+          option: option,
+          quest: quest,
+          formation: team,
+          useWorkerIsolate: false,
+          useCeFirst: fast,
+        ).toList();
+        expect(results.last.provenOptimal, isTrue);
+        expect(results.last.best!.totalBond, 1050);
+        for (final result in results) {
+          for (final candidate in [?result.best, ...result.ties, ...result.candidates]) {
+            final slot = candidate.previewTeam.slots.single;
+            expect([slot.equip1, slot.equip3].whereType<BondSolvedCe>().length, lessThanOrEqualTo(1));
+            if (cap == 0) expect(slot.equip3, isNull);
+            final applied = candidate.previewTeam.applyTo(team, option.copy());
+            expect(candidate.totalCost, applied.totalCost);
+            expect(candidate.totalBond, option.calcResults(quest, applied).first.totalBond);
+          }
+        }
+      }
+    }
+    team.svts[0] = PlayerSvtData.svt(svt)
+      ..grandSvt = true
+      ..equip3 = SvtEquipData(ce: ce, limitBreak: false);
+    for (final fast in [false, true]) {
+      final result = FormationBondSolver.solve(option: option, quest: quest, formation: team, useCeFirst: fast);
+      final slot = result.best!.slots.single;
+      expect(slot.equip1, isNull);
+      expect(slot.equip3!.id, ce.id);
+      expect(slot.equip3!.limitBreak, isFalse);
+    }
+  });
+
   test('shared Grand placements agree with exhaustive scoring and survive apply', () async {
     final playable = db.gameData.servantsById.values.where((svt) => svt.collectionNo > 0 && svt.isUserSvt);
     final roster = [...playable.where((svt) => svt.cost == 16).take(5), playable.firstWhere((svt) => svt.cost == 12)];

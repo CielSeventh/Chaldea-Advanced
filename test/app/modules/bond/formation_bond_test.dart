@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:chaldea/app/battle/models/user.dart';
+import 'package:chaldea/app/modules/bond/formation_bond.dart';
 import 'package:chaldea/app/tools/gamedata_loader.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
@@ -13,6 +14,19 @@ void main() {
     db.gameData = (await GameDataLoader.instance.reload(offline: true, silent: true))!;
   });
 
+  testWidgets('Korean owned card labels are shared by the bond filter', (tester) async {
+    await S.load(const Locale('ko'), override: true);
+    addTearDown(() => S.load(const Locale('en'), override: true));
+    expect(CraftStatus.shownText(2), '보유');
+    expect(CmdCodeStatus.shownText(2), '보유');
+    await tester.binding.setSurfaceSize(const Size(900, 3000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final option = FormationBondOption(quest: BattleQuestInfo(id: -1, phase: 1, enemyHash: null));
+    await tester.pumpWidget(MaterialApp(home: FormationBondPage(option: option)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('개념예장 (보유)'), findsOneWidget);
+  });
+
   test('solver settings belong to the formation option', () {
     final first = User();
     final second = User();
@@ -22,11 +36,15 @@ void main() {
 
     first.formationBondOption
       ..maxCost = 120
+      ..favoriteSvtOnly = false
+      ..favoriteSvtEquipOnly = true
       ..maxCandidateTeams = 60
       ..excludedSvts.add(100100);
     final restored = User.fromJson(first.toJson());
     expect(restored.formationBondOption.maxCost, 120);
     expect(restored.formationBondOption.maxCandidateTeams, 60);
+    expect(restored.formationBondOption.favoriteSvtOnly, isFalse);
+    expect(restored.formationBondOption.favoriteSvtEquipOnly, isTrue);
     expect(restored.formationBondOption.excludedSvts, {100100});
     expect(second.formationBondOption.maxCost, isNull);
   });

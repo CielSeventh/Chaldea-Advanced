@@ -33,8 +33,7 @@ final class _CandidateEquipment {
       for (final slot in team.slots)
         if (!slot.isSupport)
           for (final ce in [slot.equip1, slot.equip3])
-            if (ce != null && BondCeIdentity.requiresUniqueOwnedIdentity(db.gameData.craftEssencesById[ce.id]!))
-              BondCeIdentity.of(ce.id),
+            if (ce != null) BondCeIdentity.of(ce.id),
     };
     yield* _solver._preparePreviewSteps(team);
     final slots = List.of(team.previewTeam.slots);

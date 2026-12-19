@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,186 @@ void main() {
   };
 
   const dominanceCes = {9403990, 9406010, 9401970, 9403520};
+
+  test('free servant filters leave the current profile unchanged', () async {
+    final users = db.userData.users;
+    final index = db.userData.curUserKey;
+    final previous = users[index];
+    users[index] = User();
+    addTearDown(() => users[index] = previous);
+    final servants = db.gameData.servantsById.values
+        .where((s) => s.collectionNo > 0 && s.isUserSvt && s.cost == 16)
+        .take(2)
+        .toList();
+    final quest = QuestPhase(
+      id: 4000848,
+      bond: 1000,
+      extraDetail: QuestPhaseExtraDetail()
+        ..setValue('isUseGrandBoard', 1)
+        ..setValue('isUseGrandBoardInitPos', [1, 2, 3, 4, 5, 6]),
+    );
+    final option = FormationBondOption(
+      maxServants: 1,
+      maxBond: 10,
+      bondNotFullOnly: true,
+      favoriteSvtOnly: false,
+      favoriteSvtEquipOnly: true,
+      excludedSvts: db.gameData.servantsById.keys.toSet()..removeAll(servants.map((svt) => svt.id)),
+    );
+    final before = jsonEncode(db.curUser);
+    final result = FormationBondSolver.solve(option: option, quest: quest, formation: BattleTeamSetup());
+    expect(result.candidateSvtIds, unorderedEquals(servants.map((svt) => svt.id)));
+    expect(db.curUser.servants, isEmpty);
+    expect(jsonEncode(db.curUser), before);
+
+    final owned = SvtStatus(bond: 9, grandSvt: true)
+      ..favorite = true
+      ..cur.bondLimit = 1;
+    db.curUser.servants[servants.first.collectionNo] = owned;
+    db.curUser.servants[servants.last.collectionNo] = SvtStatus(bond: 10)..favorite = true;
+    final ce = db.gameData.craftEssencesById[9403990]!;
+    db.curUser.craftEssences[ce.collectionNo] = CraftStatus(status: CraftStatus.owned, limitCount: 4);
+    option
+      ..favoriteSvtOnly = true
+      ..maxCost = servants.first.cost
+      ..maxBond = 0;
+    final populated = jsonEncode(db.curUser);
+    for (final fast in [false, true]) {
+      final results = await FormationBondSolver.solveProgressively(
+        option: option,
+        quest: quest,
+        formation: BattleTeamSetup(),
+        useWorkerIsolate: false,
+        useCeFirst: fast,
+      ).toList();
+      expect(results.last.candidateSvtIds, [servants.first.id]);
+      expect(results.last.best!.slots.single.equip3?.id, ce.id);
+      expect(jsonEncode(db.curUser), populated);
+    }
+  });
+
+  test('owned CE search agrees with exhaustive scoring and snapshots the request', () async {
+    final quest = QuestPhase(bond: 1000);
+    final team = BattleTeamSetup();
+    final servants = db.gameData.servantsById.values.where((s) => s.collectionNo > 0 && s.isUserSvt).take(2);
+    for (final (i, svt) in servants.indexed) {
+      team.svts[i] = PlayerSvtData.svt(svt);
+    }
+    final strong = db.gameData.craftEssencesById[9403990]!;
+    final weak = db.gameData.craftEssencesById.values.singleWhere((ce) => ce.collectionNo == 1149);
+    final inventory = db.curUser.craftEssences;
+    final previous = Map.of(inventory);
+    addTearDown(() {
+      inventory
+        ..clear()
+        ..addAll(previous);
+    });
+    inventory[strong.collectionNo] = CraftStatus(status: CraftStatus.owned, limitCount: 4);
+    inventory[weak.collectionNo] = CraftStatus(status: CraftStatus.owned, limitCount: 3);
+    final option = FormationBondOption(
+      maxServants: 2,
+      maxCost: 999,
+      maxBond: 0,
+      enableEvent: false,
+      frontlineBonus: false,
+      favoriteSvtEquipOnly: true,
+      excludedCes: excludeOtherCes({strong.id, weak.id}),
+    );
+    final before = team.toFormationData().toJson().toString();
+    final settings = option.toJson().toString();
+    var optimum = 0;
+    for (final left in [null, strong, weak]) {
+      for (final right in [null, strong, weak]) {
+        if (left != null && left == right) continue;
+        final trial = team.copy();
+        trial.svts[0].equip1 = SvtEquipData(ce: left, limitBreak: left == strong);
+        trial.svts[1].equip1 = SvtEquipData(ce: right, limitBreak: right == strong);
+        final score = option.calcResults(quest, trial).fold<int>(0, (sum, slot) => sum + slot.totalBond);
+        if (score > optimum) optimum = score;
+      }
+    }
+    expect(optimum, 2120);
+    void verify(BondSolverResult result) {
+      for (final candidate in [?result.best, ...result.ties, ...result.candidates]) {
+        final preview = candidate.previewTeam;
+        final applied = preview.applyTo(team, option.copy());
+        final seen = <int>{};
+        for (final slot in preview.slots) {
+          final ce = slot.equip1;
+          if (ce == null) continue;
+          expect(seen.add(ce.id), isTrue);
+          expect(ce.id, isIn([strong.id, weak.id]));
+          expect(ce.limitBreak, ce.id == strong.id);
+          expect(applied.svts[slot.position].equip1.ce!.id, ce.id);
+          expect(applied.svts[slot.position].equip1.limitBreak, ce.limitBreak);
+        }
+        final manual = option.calcResults(quest, applied).take(2).map((slot) => slot.totalBond);
+        expect(candidate.slots.map((s) => s.bond), manual);
+        expect(candidate.totalBond, manual.reduce((a, b) => a + b));
+        expect(candidate.totalCost, applied.totalCost);
+      }
+    }
+
+    for (final (fast, stream) in [(false, false), (true, false), (true, true)]) {
+      for (final prune in [false, true]) {
+        final result = FormationBondSolver.solve(
+          option: option,
+          quest: quest,
+          formation: team,
+          useCeFirst: fast,
+          useStreamingCeFirst: stream,
+          pruneDominatedCes: prune,
+        );
+        expect(result.provenOptimal, isTrue);
+        expect(result.best!.totalBond, optimum);
+        verify(result);
+      }
+      final budget = FormationBondSolver.solve(
+        option: option,
+        quest: quest,
+        formation: team,
+        useCeFirst: fast,
+        useStreamingCeFirst: stream,
+        maxNodes: 0,
+      );
+      expect(budget.provenOptimal, isFalse);
+      verify(budget);
+      final asyncResult = await FormationBondSolver.solveAsync(
+        option: option,
+        quest: quest,
+        formation: team,
+        useCeFirst: fast,
+        useStreamingCeFirst: stream,
+      );
+      verify(asyncResult);
+      expect(asyncResult.best!.totalBond, optimum);
+      final progress = FormationBondSolver.solveProgressively(
+        option: option,
+        quest: quest,
+        formation: team,
+        useCeFirst: fast,
+        useStreamingCeFirst: stream,
+        useWorkerIsolate: false,
+      );
+      expect(inventory[weak.collectionNo]!.limitCount, 3);
+      inventory[weak.collectionNo]!.limitCount = 4;
+      final results = await progress.toList();
+      for (final result in results) {
+        verify(result);
+      }
+      expect(results.last.best!.totalBond, optimum);
+      final next = await FormationBondSolver.solveProgressively(
+        option: option,
+        quest: quest,
+        formation: team,
+        useWorkerIsolate: false,
+      ).firstWhere((result) => result.provenOptimal);
+      expect(next.best!.totalBond, 2200);
+      inventory[weak.collectionNo]!.limitCount = 3;
+    }
+    expect(team.toFormationData().toJson().toString(), before);
+    expect(option.toJson().toString(), settings);
+  });
 
   test('CE extraction reuses the logical event ID including zero without substituting war binding', () {
     final ce = db.gameData.craftEssencesById[9407110]!;
