@@ -986,6 +986,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "long_press_to_remove": MessageLookupByLibrary.simpleMessage("Long press to remove"),
     "long_press_to_save_hint": MessageLookupByLibrary.simpleMessage("Long press to save"),
+    "lost_room": MessageLookupByLibrary.simpleMessage("LOSTROOM"),
     "lottery_cost_per_roll": MessageLookupByLibrary.simpleMessage("Cost of 1 roll"),
     "lucky_bag": MessageLookupByLibrary.simpleMessage("Lucky Bag"),
     "lucky_bag_best": MessageLookupByLibrary.simpleMessage("Best"),

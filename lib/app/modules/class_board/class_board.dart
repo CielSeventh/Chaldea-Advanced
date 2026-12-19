@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:auto_size_text/auto_size_text.dart';
+
 import 'package:chaldea/app/app.dart';
 import 'package:chaldea/app/descriptors/cond_target_value.dart';
 import 'package:chaldea/app/descriptors/func/func.dart';
@@ -14,6 +16,15 @@ import 'package:chaldea/widgets/widgets.dart';
 import '../../descriptors/misc.dart';
 import '../common/not_found.dart';
 import 'map.dart';
+
+String classBoardName(ClassBoard board) {
+  if (Transl.current != Region.kr) return board.dispName;
+
+  const names = {1: '세이버', 2: '아처', 3: '랜서', 4: '라이더', 5: '캐스터', 6: '어새신', 7: '버서커', 8: '엑스트라 Ⅰ', 9: '엑스트라 Ⅱ'};
+  final grandName = names[board.id - 10000];
+  if (grandName != null) return '그랜드 $grandName';
+  return names[board.id] ?? board.dispName;
+}
 
 class ClassBoardDetailPage extends StatefulWidget {
   final int? id;
@@ -49,7 +60,10 @@ class _ClassBoardDetailPageState extends State<ClassBoardDetailPage> with Single
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${S.current.class_board} ${board.dispName}'),
+        title: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: AppBarTheme.of(context).toolbarHeight ?? kToolbarHeight),
+          child: AutoSizeText('${S.current.class_board} ${classBoardName(board)}', maxLines: 2),
+        ),
         bottom: FixedHeight.tabBar(
           TabBar(
             controller: _tabController,
@@ -129,7 +143,7 @@ class _ClassBoardDetailPageState extends State<ClassBoardDetailPage> with Single
               children: [
                 CenterWidgetSpan(child: db.getIconImage(board.btnIcon, width: 24, aspectRatio: 1)),
                 const TextSpan(text: ' '),
-                TextSpan(text: board.dispName),
+                TextSpan(text: classBoardName(board)),
               ],
             ),
           ),

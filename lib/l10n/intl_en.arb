@@ -750,6 +750,7 @@
   "login_username_error": "Can only contain letters and numbers, starting with a letter, no less than 4 digits",
   "long_press_to_remove": "Long press to remove",
   "long_press_to_save_hint": "Long press to save",
+  "lost_room": "LOSTROOM",
   "lottery_cost_per_roll": "Cost of 1 roll",
   "lucky_bag": "Lucky Bag",
   "lucky_bag_best": "Best",

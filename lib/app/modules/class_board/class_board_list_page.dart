@@ -26,9 +26,6 @@ class ClassBoardListPageState extends State<ClassBoardListPage>
   Iterable<ClassBoard> get wholeData => db.gameData.classBoards.values;
 
   @override
-  final bool prototypeExtent = true;
-
-  @override
   Widget build(BuildContext context) {
     filterShownList(compare: (a, b) => a.id.compareTo(b.id));
     return scrollListener(
@@ -57,24 +54,33 @@ class ClassBoardListPageState extends State<ClassBoardListPage>
 
   @override
   Widget listItemBuilder(ClassBoard board) {
-    return ListTile(
-      leading: db.getIconImage(board.btnIcon, width: 40, aspectRatio: 1),
-      title: AutoSizeText(board.dispName, maxLines: 1),
-      subtitle: Text('No.${board.id}'),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          db.onUserData((context, _) => _buildProgress(context, board)),
-          IconButton(
-            icon: Icon(DirectionalIcons.keyboard_arrow_forward(context)),
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 2),
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            onPressed: () => _onTapCard(board, true),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 400;
+        final number = Text('No.${board.id}');
+        final progress = db.onUserData((context, _) => _buildProgress(context, board));
+        return ListTile(
+          leading: db.getIconImage(board.btnIcon, width: 40, aspectRatio: 1),
+          title: AutoSizeText(classBoardName(board), maxLines: 2),
+          subtitle: compact
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [number, progress])
+              : number,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!compact) progress,
+              IconButton(
+                icon: Icon(DirectionalIcons.keyboard_arrow_forward(context)),
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 2),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                onPressed: () => _onTapCard(board, true),
+              ),
+            ],
           ),
-        ],
-      ),
-      selected: SplitRoute.isSplit(context) && selected == board,
-      onTap: () => _onTapCard(board),
+          selected: SplitRoute.isSplit(context) && selected == board,
+          onTap: () => _onTapCard(board),
+        );
+      },
     );
   }
 

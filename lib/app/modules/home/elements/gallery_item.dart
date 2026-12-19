@@ -355,7 +355,7 @@ class GalleryItem {
   // );
   static GalleryItem lostRoom = GalleryItem(
     name: 'lost_room',
-    titleBuilder: () => 'LOSTROOM',
+    titleBuilder: () => S.current.lost_room,
     icon: FontAwesomeIcons.unity.data, // atom
     page: const LostRoomPage(),
     isDetail: false,

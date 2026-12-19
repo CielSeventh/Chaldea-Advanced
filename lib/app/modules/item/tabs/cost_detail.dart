@@ -2,6 +2,7 @@ import 'package:chaldea/app/app.dart';
 import 'package:chaldea/app/tools/item_center.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
+import 'package:chaldea/packages/language.dart';
 import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
@@ -44,6 +45,10 @@ class _ItemCostSvtDetailTabState extends State<ItemCostSvtDetailTab> {
 
     final int allDemand = svtDemands.all + classBoardDemand;
 
+    final totalLabel = Language.isKO && matType == SvtMatCostDetailType.consumed
+        ? S.current.consumed
+        : S.current.demands;
+
     final header = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -60,7 +65,7 @@ class _ItemCostSvtDetailTabState extends State<ItemCostSvtDetailTab> {
                     : null,
               ),
             ),
-            Expanded(child: Text('  ${S.current.demands} ${num2str(allDemand)}', textAlign: TextAlign.end)),
+            Expanded(child: Text('  $totalLabel ${num2str(allDemand)}', textAlign: TextAlign.end)),
           ],
         ),
         Row(

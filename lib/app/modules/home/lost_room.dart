@@ -1,3 +1,4 @@
+import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
@@ -14,7 +15,7 @@ class _LostRoomPageState extends State<LostRoomPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('LOSTROOM')),
+      appBar: AppBar(title: Text(S.current.lost_room)),
       body: LayoutBuilder(
         builder: (context, constrains) => ListView(
           children: [

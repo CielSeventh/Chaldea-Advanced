@@ -4927,6 +4927,11 @@ class S {
     return Intl.message('Long press to save', name: 'long_press_to_save_hint', desc: '', locale: localeName, args: []);
   }
 
+  /// `LOSTROOM`
+  String get lost_room {
+    return Intl.message('LOSTROOM', name: 'lost_room', desc: '', locale: localeName, args: []);
+  }
+
   /// `Cost of 1 roll`
   String get lottery_cost_per_roll {
     return Intl.message('Cost of 1 roll', name: 'lottery_cost_per_roll', desc: '', locale: localeName, args: []);
