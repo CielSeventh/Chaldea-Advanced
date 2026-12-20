@@ -1714,6 +1714,154 @@ class S {
     );
   }
 
+  /// `All Allies`
+  String get ce_filter_all_allies {
+    return Intl.message('All Allies', name: 'ce_filter_all_allies', desc: '', locale: localeName, args: []);
+  }
+
+  /// `All Enemies`
+  String get ce_filter_all_enemies {
+    return Intl.message('All Enemies', name: 'ce_filter_all_enemies', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Arts`
+  String get ce_filter_arts {
+    return Intl.message('Arts', name: 'ce_filter_arts', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Burn`
+  String get ce_filter_burn {
+    return Intl.message('Burn', name: 'ce_filter_burn', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Buster`
+  String get ce_filter_buster {
+    return Intl.message('Buster', name: 'ce_filter_buster', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Da Vinci Shop - Bond Bonus`
+  String get ce_filter_davinci_bond_bonus {
+    return Intl.message(
+      'Da Vinci Shop - Bond Bonus',
+      name: 'ce_filter_davinci_bond_bonus',
+      desc: '',
+      locale: localeName,
+      args: [],
+    );
+  }
+
+  /// `Drop & Point Gain Up`
+  String get ce_filter_drop_point_gain {
+    return Intl.message(
+      'Drop & Point Gain Up',
+      name: 'ce_filter_drop_point_gain',
+      desc: '',
+      locale: localeName,
+      args: [],
+    );
+  }
+
+  /// `Drop Rate Up`
+  String get ce_filter_drop_rate_up {
+    return Intl.message('Drop Rate Up', name: 'ce_filter_drop_rate_up', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Event Reward`
+  String get ce_filter_event_reward {
+    return Intl.message('Event Reward', name: 'ce_filter_event_reward', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Extra`
+  String get ce_filter_extra {
+    return Intl.message('Extra', name: 'ce_filter_extra', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Limited`
+  String get ce_filter_limited {
+    return Intl.message('Limited', name: 'ce_filter_limited', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Da Vinci Shop`
+  String get ce_filter_mana_shop {
+    return Intl.message('Da Vinci Shop', name: 'ce_filter_mana_shop', desc: '', locale: localeName, args: []);
+  }
+
+  /// `MIX`
+  String get ce_filter_mix {
+    return Intl.message('MIX', name: 'ce_filter_mix', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Negative effect`
+  String get ce_filter_negative_effect {
+    return Intl.message('Negative effect', name: 'ce_filter_negative_effect', desc: '', locale: localeName, args: []);
+  }
+
+  /// `NONE`
+  String get ce_filter_none {
+    return Intl.message('NONE', name: 'ce_filter_none', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Not Event`
+  String get ce_filter_not_event {
+    return Intl.message('Not Event', name: 'ce_filter_not_event', desc: '', locale: localeName, args: []);
+  }
+
+  /// `One Ally`
+  String get ce_filter_one_ally {
+    return Intl.message('One Ally', name: 'ce_filter_one_ally', desc: '', locale: localeName, args: []);
+  }
+
+  /// `One Enemy`
+  String get ce_filter_one_enemy {
+    return Intl.message('One Enemy', name: 'ce_filter_one_enemy', desc: '', locale: localeName, args: []);
+  }
+
+  /// `All allies except self`
+  String get ce_filter_other_allies {
+    return Intl.message(
+      'All allies except self',
+      name: 'ce_filter_other_allies',
+      desc: '',
+      locale: localeName,
+      args: [],
+    );
+  }
+
+  /// `Permanent`
+  String get ce_filter_permanent {
+    return Intl.message('Permanent', name: 'ce_filter_permanent', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Positive effect`
+  String get ce_filter_positive_effect {
+    return Intl.message('Positive effect', name: 'ce_filter_positive_effect', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Quick`
+  String get ce_filter_quick {
+    return Intl.message('Quick', name: 'ce_filter_quick', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Region Specific`
+  String get ce_filter_region_specific {
+    return Intl.message('Region Specific', name: 'ce_filter_region_specific', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Remove effects`
+  String get ce_filter_remove_effects {
+    return Intl.message('Remove effects', name: 'ce_filter_remove_effects', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Unknown`
+  String get ce_filter_unknown {
+    return Intl.message('Unknown', name: 'ce_filter_unknown', desc: '', locale: localeName, args: []);
+  }
+
+  /// `Valentine`
+  String get ce_filter_valentine {
+    return Intl.message('Valentine', name: 'ce_filter_valentine', desc: '', locale: localeName, args: []);
+  }
+
   /// `Chaldea Account`
   String get chaldea_account {
     return Intl.message('Chaldea Account', name: 'chaldea_account', desc: '', locale: localeName, args: []);

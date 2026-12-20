@@ -30,6 +30,7 @@ class EffectFilterUtil {
     FilterGroupData<int> data,
     VoidCallback onChanged, {
     List<Trait>? addTraits,
+    Map<int, String>? nameOverrides,
   }) {
     List<Trait> options = [
       Trait.cardQuick,
@@ -64,6 +65,8 @@ class EffectFilterUtil {
       showMatchAll: false,
       showInvert: false,
       optionBuilder: (v) {
+        final name = nameOverrides?[v];
+        if (name != null) return Text(name);
         String text =
             {
               Trait.cardQuick.value: 'Quick',

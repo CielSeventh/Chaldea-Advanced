@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/gamedata/effect.dart';
+import 'package:chaldea/packages/language.dart';
 import 'package:chaldea/utils/utils.dart';
 
 import '../../../models/models.dart';
@@ -77,6 +78,50 @@ class CraftFilterPage extends FilterPage<CraftFilterData> {
 class _CraftFilterPageState extends FilterPageState<CraftFilterData, CraftFilterPage> {
   @override
   Widget build(BuildContext context) {
+    final korean = Language.isKO;
+    final s = S.current;
+    final obtainNames = korean
+        ? {
+            CEObtain.davinciBondBonus: s.ce_filter_davinci_bond_bonus,
+            CEObtain.permanent: s.ce_filter_permanent,
+            CEObtain.story: s.script_story,
+            CEObtain.eventReward: s.ce_filter_event_reward,
+            CEObtain.limited: s.ce_filter_limited,
+            CEObtain.manaShop: s.ce_filter_mana_shop,
+            CEObtain.bond: s.bond,
+            CEObtain.valentine: s.ce_filter_valentine,
+            CEObtain.campaign: s.event_campaign,
+            CEObtain.drop: s.ce_filter_drop_rate_up,
+            CEObtain.regionSpecific: s.ce_filter_region_specific,
+            CEObtain.unknown: s.ce_filter_unknown,
+          }
+        : null;
+    final typeNames = korean ? {CraftATKType.none: s.ce_filter_none, CraftATKType.mix: s.ce_filter_mix} : null;
+    final targetNames = korean
+        ? {
+            EffectTarget.ptAll: s.ce_filter_all_allies,
+            EffectTarget.ptOne: s.ce_filter_one_ally,
+            EffectTarget.ptOther: s.ce_filter_other_allies,
+            EffectTarget.enemy: s.ce_filter_one_enemy,
+            EffectTarget.enemyAll: s.ce_filter_all_enemies,
+          }
+        : null;
+    final traitNames = korean
+        ? {
+            Trait.cardArts.value: s.ce_filter_arts,
+            Trait.cardBuster.value: s.ce_filter_buster,
+            Trait.cardQuick.value: s.ce_filter_quick,
+            Trait.cardExtra.value: s.ce_filter_extra,
+            Trait.buffPositiveEffect.value: s.ce_filter_positive_effect,
+            Trait.buffNegativeEffect.value: s.ce_filter_negative_effect,
+            Trait.buffBurn.value: s.ce_filter_burn,
+          }
+        : null;
+    final effectNames = korean
+        ? {SkillEffect.eventDropUp: s.ce_filter_drop_point_gain, SkillEffect.subState: s.ce_filter_remove_effects}
+        : null;
+    final notEvent = korean ? s.ce_filter_not_event : '${Transl.special.not()} ${s.event}';
+
     return buildAdaptive(
       title: Text(S.current.filter, textScaler: const TextScaler.linear(0.8)),
       actions: getDefaultActions(
@@ -136,7 +181,7 @@ class _CraftFilterPageState extends FilterPageState<CraftFilterData, CraftFilter
             title: Text(S.current.filter_category),
             options: {CEObtain.davinciBondBonus, ...CEObtain.values}.toList(),
             values: filterData.obtain,
-            optionBuilder: (v) => Text(Transl.ceObtain(v).l),
+            optionBuilder: (v) => Text(obtainNames?[v] ?? Transl.ceObtain(v).l),
             onFilterChanged: (value, _) {
               update();
             },
@@ -154,7 +199,7 @@ class _CraftFilterPageState extends FilterPageState<CraftFilterData, CraftFilter
             title: Text(S.current.filter_atk_hp_type),
             options: CraftATKType.values,
             values: filterData.atkType,
-            optionBuilder: (v) => Text(v.shownName),
+            optionBuilder: (v) => Text(typeNames?[v] ?? v.shownName),
             onFilterChanged: (value, _) {
               update();
             },
@@ -182,17 +227,17 @@ class _CraftFilterPageState extends FilterPageState<CraftFilterData, CraftFilter
             title: Text(S.current.effect_target),
             options: EffectTarget.values,
             values: filterData.effectTarget,
-            optionBuilder: (v) => Text(v.shownName),
+            optionBuilder: (v) => Text(targetNames?[v] ?? v.shownName),
             onFilterChanged: (value, _) {
               update();
             },
           ),
-          EffectFilterUtil.buildTraitFilter(context, filterData.targetTrait, update),
+          EffectFilterUtil.buildTraitFilter(context, filterData.targetTrait, update, nameOverrides: traitNames),
           FilterGroup<bool>(
             title: Text(S.current.event),
             options: [true, false],
             values: filterData.isEventEffect,
-            optionBuilder: (v) => Text(v ? S.current.event : '${Transl.special.not()} ${S.current.event}'),
+            optionBuilder: (v) => Text(v ? s.event : notEvent),
             onFilterChanged: (value, _) {
               update();
             },
@@ -203,7 +248,7 @@ class _CraftFilterPageState extends FilterPageState<CraftFilterData, CraftFilter
             values: filterData.effectType,
             showMatchAll: true,
             showInvert: false,
-            optionBuilder: (v) => Text(v.lName),
+            optionBuilder: (v) => Text(effectNames?[v] ?? v.lName),
             onFilterChanged: (value, _) {
               update();
             },
@@ -213,7 +258,7 @@ class _CraftFilterPageState extends FilterPageState<CraftFilterData, CraftFilter
             FilterGroup<SkillEffect>(
               options: _getValidEffects(effects),
               values: filterData.effectType,
-              optionBuilder: (v) => Text(v.lName),
+              optionBuilder: (v) => Text(effectNames?[v] ?? v.lName),
               onFilterChanged: (value, _) {
                 update();
               },
