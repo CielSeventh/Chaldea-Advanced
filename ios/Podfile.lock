@@ -1,31 +1,15 @@
 PODS:
-  - Ads-CN-Beta/BUAdSDK (7.9.0.5)
-  - Ads-CN-Beta/CSJMediation-Only (7.9.0.5):
-    - Ads-CN-Beta/BUAdSDK
   - Flutter (1.0.0)
-  - unionad_ios (0.0.1):
-    - Ads-CN-Beta/BUAdSDK (= 7.9.0.5)
-    - Ads-CN-Beta/CSJMediation-Only (= 7.9.0.5)
-    - Flutter
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
-  - unionad_ios (from `.symlinks/plugins/unionad_ios/ios`)
-
-SPEC REPOS:
-  trunk:
-    - Ads-CN-Beta
 
 EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
-  unionad_ios:
-    :path: ".symlinks/plugins/unionad_ios/ios"
 
 SPEC CHECKSUMS:
-  Ads-CN-Beta: da1560611fcdb6520dc3a010484fde8a6d408af1
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
-  unionad_ios: 611eea79c6e4d68be02004d16c8487d8fec632ac
 
 PODFILE CHECKSUM: 6efac9352fd89ca3c9e17670b6790339bedc70e4
 

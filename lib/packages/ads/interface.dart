@@ -1,34 +1,9 @@
-import 'package:flutter/services.dart' show PlatformException;
-
 import 'package:material_ui/material_ui.dart';
-
-import 'package:chaldea/models/userdata/remote_config.dart';
 
 class AppAdSize {
   final int width;
   final int height;
   const AppAdSize(this.width, this.height);
-}
-
-class AdFeatureDecision {
-  AdFeatureDecision._();
-
-  /// A remote lock wins. Otherwise use the local choice, then the remote default.
-  static bool shouldEnable(
-    AdFeatureState remoteState,
-    AdFeatureState localState, {
-    bool fallback = true,
-    bool ignoreRemote = false,
-  }) {
-    if (!ignoreRemote) {
-      if (remoteState == AdFeatureState.forcedOn) return true;
-      if (remoteState == AdFeatureState.off) return false;
-    }
-    if (localState == AdFeatureState.off) return false;
-    if (localState == AdFeatureState.on) return true;
-    if (!ignoreRemote && remoteState == AdFeatureState.on) return true;
-    return fallback;
-  }
 }
 
 enum AdEventType { requested, loaded, present, exposure, clicked, closed, skipped, completed, error, reward }
@@ -69,20 +44,6 @@ class AdEventData {
     this.rewardAmount,
     this.rewardName,
   });
-
-  factory AdEventData.failure(String adId, Object? error) {
-    final platformError = error is PlatformException ? error : null;
-    final message = (platformError?.message ?? error?.toString())?.trim();
-    // Unionad forwards either an Android "code , message" string or an iOS NSError description.
-    final match = RegExp(r'^\s*(\d+)\s*,|\bCode=(\d+)\b').firstMatch(message ?? '');
-    final code = int.tryParse(platformError?.code ?? '') ?? int.tryParse(match?.group(1) ?? match?.group(2) ?? '');
-    return AdEventData(
-      adId: adId,
-      type: .error,
-      errCode: code,
-      errMsg: message == null || message.isEmpty ? 'SDK returned no error message' : message,
-    );
-  }
 
   String get diagnosticText => [adId, type.name, if (errCode != null) 'code=$errCode', ?errMsg].join(' · ');
 

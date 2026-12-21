@@ -2,11 +2,8 @@ import 'package:chaldea/utils/utils.dart';
 
 import '../db.dart';
 import '_helper.dart';
-import 'ad_config.dart';
 import 'local_settings.dart' show ProxySettings;
 import 'version.dart';
-
-export 'ad_config.dart';
 
 part '../../generated/models/userdata/remote_config.g.dart';
 
@@ -17,7 +14,6 @@ class RemoteConfig {
   ServerUrlConfig urls;
   int silenceStart;
   int silenceEnd;
-  AdConfig ad;
   VersionConstraintsSetting? versionConstraints;
 
   RemoteConfig({
@@ -26,10 +22,8 @@ class RemoteConfig {
     ServerUrlConfig? urls,
     this.silenceStart = 0,
     this.silenceEnd = 0,
-    AdConfig? ad,
     this.versionConstraints,
-  }) : urls = urls ?? ServerUrlConfig(),
-       ad = ad ?? AdConfig();
+  }) : urls = urls ?? ServerUrlConfig();
 
   factory RemoteConfig.fromJson(Map<String, dynamic> data) => _$RemoteConfigFromJson(data);
 

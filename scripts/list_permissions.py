@@ -27,9 +27,8 @@ Xcode command-line tools; iOS signing can be skipped with --unsigned-ios.
 
 Reports default to JSON on stdout (--format markdown for text). --output and
 --markdown-output write audit reports; --catalog-output explicitly writes the
-compact App catalog. An existing catalog is merged: only targets inspected in
-this run are replaced, so a partial rebuild (e.g. Android only) keeps the other
-platforms intact. Outputs must not overwrite source artifacts or imported reports.
+compact App catalog. Mobile targets require fresh evidence in this run. Other
+platforms retain prior declarations. Outputs must not overwrite source artifacts or imported reports.
 
 Successful builds retain complete artifacts and reports under .build, then
 remove their isolated build directory; failed build directories remain for
@@ -396,11 +395,7 @@ def build_artifacts(repo: Path, platform: str, flavor: str | None, run_dir: Path
     if not flutter or not dart:
         return {**result, "error": "Flutter/Dart executables were not found"}
     steps = [[flutter, "pub", "get"]]
-    patch_target = None
-    if platform == "android" and flavor == "fdroid":
-        patch_target = "fdroid"
-    elif platform == "web":
-        patch_target = "web"
+    patch_target = "web" if platform == "web" else None
     if patch_target:
         steps.append([dart, "scripts/patch_before_build.dart", patch_target])
     target = "appbundle" if flavor == "play" else "apk" if platform == "android" else platform
@@ -434,7 +429,7 @@ def build_artifacts(repo: Path, platform: str, flavor: str | None, run_dir: Path
     result["artifacts"] = [str(p) for pattern in patterns[platform] for p in workspace.glob(pattern)]
     result["resolved_inputs"] = {
         relative: digest(workspace / relative)
-        for relative in ("pubspec.yaml", "pubspec.lock", "lib/packages/ads/ads.dart")
+        for relative in ("pubspec.yaml", "pubspec.lock")
         if (workspace / relative).is_file()
     }
     result["status"] = "built" if result["artifacts"] else "unverified"
@@ -547,8 +542,7 @@ def catalog_target(artifact: dict) -> dict:
 def app_catalog(report: dict, existing: Path | None = None) -> dict:
     """Export observed declarations, with no inferred purpose or authorization state.
 
-    Targets absent from this run are carried over from an existing catalog so a
-    partial rebuild does not silently drop other platforms.
+    모바일 대상은 현재 검사한 산출물만 사용한다.
     """
     targets = {}
     for platform in PLATFORMS:
@@ -576,7 +570,7 @@ def app_catalog(report: dict, existing: Path | None = None) -> dict:
             kept = {(row.get("platform"), row.get("flavor")): row
                     for row in previous["targets"] if isinstance(row, dict)}
             for key, target in targets.items():
-                if key not in supplied and key in kept:
+                if key[0] not in ("android", "ios") and key not in supplied and key in kept:
                     targets[key] = kept[key]
     return {"schema_version": 1, "scope": "package_declarations", "runtime_authorization_verified": False,
             "targets": list(targets.values())}

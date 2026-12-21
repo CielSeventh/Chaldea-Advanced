@@ -70,19 +70,19 @@ class CatalogTests(unittest.TestCase):
         one = audit.app_catalog({"artifacts": [android()]})
         self.assertEqual(one, audit.app_catalog({"artifacts": [android(), android()]}))
 
-    def test_partial_rebuild_keeps_previously_inspected_platforms(self):
+    def test_partial_rebuild_keeps_only_non_mobile_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "catalog.json"
-            path.write_text(json.dumps(audit.app_catalog({"artifacts": [{
-                "platform": "ios", "status": "partial", "info": {
+            path.write_text(json.dumps(audit.app_catalog({"artifacts": [android(), {
+                "platform": "macos", "status": "partial", "info": {
                     "CFBundleIdentifier": "cc.example.app", "CFBundleShortVersionString": "1.2.3",
                     "CFBundleVersion": "42", "NSPhotoLibraryAddUsageDescription": "Save selected images",
                 },
             }]})))
-            merged = audit.app_catalog({"artifacts": [android()]}, path)
+            merged = audit.app_catalog({"artifacts": []}, path)
         targets = {(target["platform"], target["flavor"]): target for target in merged["targets"]}
-        self.assertEqual(targets["ios", None]["status"], "partial")
-        self.assertIn("android.permission.READ_EXTERNAL_STORAGE", json.dumps(targets["android", "github"]))
+        self.assertEqual(targets["macos", None]["status"], "partial")
+        self.assertEqual(targets["android", "github"]["status"], "unverified")
 
     def test_apple_declarations_do_not_become_a_distribution_or_grant_claim(self):
         result = audit.catalog_target({

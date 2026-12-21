@@ -10,8 +10,6 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_10y.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
-import 'package:chaldea/packages/ads/ads.dart';
-
 import '../packages/logger.dart';
 
 abstract class LocalNotificationUtil {
@@ -37,7 +35,6 @@ abstract class LocalNotificationUtil {
           macOS: darwinSettings,
         ),
         onDidReceiveNotificationResponse: (NotificationResponse resp) {
-          AppAds.skipSplashForEntry();
           print(
             'onDidReceiveNotificationResponse: ${resp.id},${resp.actionId},${resp.notificationResponseType},${resp.input},${resp.payload}',
           );

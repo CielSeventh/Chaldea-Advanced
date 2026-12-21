@@ -2,4 +2,3 @@
 
 "NSPhotoLibraryUsageDescription" = "讀取你選擇的圖片，用於辨識並匯入資料。";
 "NSPhotoLibraryAddUsageDescription" = "將你匯出的圖片儲存到相簿，方便查看和分享。";
-"NSUserTrackingUsageDescription" = "經你允許，我們會使用裝置的廣告識別碼向你顯示個人化廣告。";

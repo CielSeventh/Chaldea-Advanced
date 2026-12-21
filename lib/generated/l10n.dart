@@ -2505,10 +2505,10 @@ class S {
     return Intl.message('Agree', name: 'consent_agree', desc: '', locale: localeName, args: []);
   }
 
-  /// `To provide optional features such as crash diagnostics, product analytics and advertising, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent, disable personalized ads, or delete your account anytime in Settings → Privacy & Data.`
+  /// `To provide optional features such as crash diagnostics and product analytics, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent or delete your account anytime in Settings → Privacy & Data.`
   String get consent_body_optional {
     return Intl.message(
-      'To provide optional features such as crash diagnostics, product analytics and advertising, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent, disable personalized ads, or delete your account anytime in Settings → Privacy & Data.',
+      'To provide optional features such as crash diagnostics and product analytics, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent or delete your account anytime in Settings → Privacy & Data.',
       name: 'consent_body_optional',
       desc: '',
       locale: localeName,
@@ -8121,10 +8121,10 @@ class S {
     return Intl.message('Withdraw Consent', name: 'withdraw_consent', desc: '', locale: localeName, args: []);
   }
 
-  /// `After withdrawing, Chaldea will stop processing data for non-essential features (advertising, crash diagnostics, product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.`
+  /// `After withdrawing, Chaldea will stop processing data for non-essential features (crash diagnostics and product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.`
   String get withdraw_consent_confirm {
     return Intl.message(
-      'After withdrawing, Chaldea will stop processing data for non-essential features (advertising, crash diagnostics, product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.',
+      'After withdrawing, Chaldea will stop processing data for non-essential features (crash diagnostics and product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.',
       name: 'withdraw_consent_confirm',
       desc: '',
       locale: localeName,
@@ -8132,10 +8132,10 @@ class S {
     );
   }
 
-  /// `Ads, crash diagnostics and product analytics stop; everything else keeps working.`
+  /// `Crash diagnostics and product analytics stop. Everything else keeps working.`
   String get withdraw_consent_desc {
     return Intl.message(
-      'Ads, crash diagnostics and product analytics stop; everything else keeps working.',
+      'Crash diagnostics and product analytics stop. Everything else keeps working.',
       name: 'withdraw_consent_desc',
       desc: '',
       locale: localeName,

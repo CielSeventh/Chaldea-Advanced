@@ -8,7 +8,6 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:github/github.dart';
 
 import 'package:chaldea/models/models.dart';
-import 'package:chaldea/packages/ads/ads.dart';
 import 'package:chaldea/packages/app_info.dart';
 import 'package:chaldea/packages/language.dart';
 import 'package:chaldea/packages/platform/platform.dart';
@@ -455,9 +454,7 @@ class CachedApi {
       );
       if (config != null) {
         db.settings.remoteConfig = config;
-        db.settings.display.ad.splashConfigFetchedAt = cacheManager.cachedGetTimestamp(url) ?? 0;
         db.notifySettings();
-        AppAds.notifyChanged();
         return config;
       }
     }

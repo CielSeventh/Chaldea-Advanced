@@ -83,11 +83,6 @@ android {
             ndk {
                 debugSymbolLevel = "FULL"
             }
-            // Pangle SDK compat: disable new resource shrinker to avoid
-            // ShrinkProtoResourcesAction ParseError (AGP 8.0+ replacement for
-            // the removed android.enableNewResourceShrinker=false gradle.properties flag)
-            isShrinkResources = false
-
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -148,16 +143,8 @@ flutter {
 }
 
 dependencies {
-    rootProject.findProject(":unionad_android")?.let { unionad ->
-        // Flutter Unionad supplies this AAR at runtime; use the same artifact for compilation.
-        val sdk = unionad.fileTree("libs") { include("open_ad_sdk_*.aar") }.singleFile
-        compileOnly(mapOf("name" to sdk.nameWithoutExtension, "ext" to "aar"))
-    }
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("androidx.glance:glance-appwidget:1.1.1")
-    // OkHttp: required by Pangle/GroMore SDK for network requests
-    // (see official docs: https://www.csjplatform.com/supportcenter/28659)
-    implementation("com.squareup.okhttp3:okhttp:3.12.1")
     // JVM unit tests: real org.json replaces the android.jar stubs for
     // XapkCore manifest parsing tests
     testImplementation("junit:junit:4.13.2")

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -526,7 +525,6 @@ class DisplaySettings {
   bool globalSelection;
   bool forceEdgeSwipePopGesture;
 
-  AdSetting ad;
   PrivacySetting privacy;
 
   bool showDebugFab;
@@ -554,12 +552,10 @@ class DisplaySettings {
     this.enableMouseDrag = true,
     this.globalSelection = false,
     this.forceEdgeSwipePopGesture = false,
-    AdSetting? ad,
     PrivacySetting? privacy,
     this.showDebugFab = false,
   }) : sortedSvtTabs = sortedSvtTabs?.nonNulls.toList() ?? List.of(SvtTab.values),
        hideSvtPlanDetails = hideSvtPlanDetails?.nonNulls.toList() ?? [],
-       ad = ad ?? AdSetting(),
        privacy = privacy ?? PrivacySetting(),
        galleries = galleries ?? {} {
     validateSvtTabs();
@@ -754,82 +750,6 @@ class PrivacyPermissionCatalog {
     }
     return target;
   }
-}
-
-@JsonSerializable()
-class AdSetting {
-  /// Local settings never use [AdFeatureState.forcedOn]; that value is server-only.
-  AdFeatureState enabled;
-  AdFeatureState banner;
-  AdFeatureState splash;
-  AdFeatureState interstitial;
-  bool ignoreRemote;
-
-  bool? personalizedAds;
-  bool? attAuthorized;
-  int lastAttRequestTime;
-
-  int splashConfigFetchedAt;
-  List<int> splashImpressions;
-
-  bool get shouldPersonalizeAds => personalizedAds ?? true;
-
-  bool get canRequestAtt {
-    if (attAuthorized != null) return false;
-    if (lastAttRequestTime == 0) return true;
-    final elapsed = DateTime.now().timestamp - lastAttRequestTime;
-    return elapsed > 30 * 24 * 3600;
-  }
-
-  AdSetting({
-    this.enabled = .defaults,
-    this.banner = .defaults,
-    this.splash = .defaults,
-    this.interstitial = .defaults,
-    this.ignoreRemote = false,
-    this.personalizedAds,
-    this.attAuthorized,
-    this.lastAttRequestTime = 0,
-    this.splashConfigFetchedAt = 0,
-    List<int>? splashImpressions,
-  }) : splashImpressions = splashImpressions ?? [];
-
-  bool hasFreshSplashConfig(int now) {
-    final age = now - splashConfigFetchedAt;
-    return splashConfigFetchedAt > 0 && age >= 0 && age < AdConfig.splashConfigLifetime.inSeconds;
-  }
-
-  bool canShowSplash(int now, {required int maxShows, required int minIntervalSeconds}) =>
-      splashFrequencyStatus(now, maxShows: maxShows, minIntervalSeconds: minIntervalSeconds).cooldownSeconds == 0;
-
-  ({int showsInLast24h, int? lastShownAt, int? cooldownSeconds}) splashFrequencyStatus(
-    int now, {
-    required int maxShows,
-    required int minIntervalSeconds,
-  }) {
-    final impressions = [...splashImpressions]..sort();
-    final lastShownAt = impressions.lastOrNull;
-    final showsInLast24h = impressions.reversed.takeWhile((time) => now - time < Duration.secondsPerDay).length;
-    int? cooldownSeconds;
-    if (maxShows > 0) {
-      final intervalEndsAt = lastShownAt == null ? now : lastShownAt + minIntervalSeconds;
-      final quotaFreesAt = showsInLast24h < maxShows
-          ? now
-          : impressions[impressions.length - maxShows] + Duration.secondsPerDay;
-      cooldownSeconds = math.max(intervalEndsAt, quotaFreesAt) - now;
-    }
-    return (showsInLast24h: showsInLast24h, lastShownAt: lastShownAt, cooldownSeconds: cooldownSeconds);
-  }
-
-  void recordSplashImpression(int now) {
-    final windowStart = now - Duration.secondsPerDay;
-    splashImpressions.removeWhere((time) => time <= windowStart);
-    splashImpressions.add(now);
-  }
-
-  factory AdSetting.fromJson(Map<String, dynamic> data) => _$AdSettingFromJson(data);
-
-  Map<String, dynamic> toJson() => _$AdSettingToJson(this);
 }
 
 @JsonSerializable()

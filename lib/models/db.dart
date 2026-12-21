@@ -57,7 +57,6 @@ class _Database {
   }
 
   RuntimeData runtimeData = RuntimeData();
-  AppBundleConfig appBundleConfig = const AppBundleConfig();
 
   ItemCenter itemCenter = ItemCenter();
 
@@ -129,7 +128,6 @@ class _Database {
   // methods
   Future<void> initiate() async {
     itemCenter.init();
-    appBundleConfig = await AppBundleConfig.load();
 
     // init hive web fs first
     if (kIsWeb) {

@@ -538,7 +538,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "confirm": MessageLookupByLibrary.simpleMessage("Confirm"),
     "consent_agree": MessageLookupByLibrary.simpleMessage("Agree"),
     "consent_body_optional": MessageLookupByLibrary.simpleMessage(
-      "To provide optional features such as crash diagnostics, product analytics and advertising, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent, disable personalized ads, or delete your account anytime in Settings → Privacy & Data.",
+      "To provide optional features such as crash diagnostics and product analytics, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent or delete your account anytime in Settings → Privacy & Data.",
     ),
     "consent_disagree": MessageLookupByLibrary.simpleMessage("Disagree"),
     "consent_title": MessageLookupByLibrary.simpleMessage("Privacy Policy"),
@@ -1575,10 +1575,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "withdraw_consent": MessageLookupByLibrary.simpleMessage("Withdraw Consent"),
     "withdraw_consent_confirm": MessageLookupByLibrary.simpleMessage(
-      "After withdrawing, Chaldea will stop processing data for non-essential features (advertising, crash diagnostics, product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.",
+      "After withdrawing, Chaldea will stop processing data for non-essential features (crash diagnostics and product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.",
     ),
     "withdraw_consent_desc": MessageLookupByLibrary.simpleMessage(
-      "Ads, crash diagnostics and product analytics stop; everything else keeps working.",
+      "Crash diagnostics and product analytics stop. Everything else keeps working.",
     ),
     "words_separate": m12,
     "xapk_cancel_and_pick": MessageLookupByLibrary.simpleMessage("Cancel download and pick"),

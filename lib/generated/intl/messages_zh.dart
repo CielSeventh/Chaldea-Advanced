@@ -458,7 +458,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "confirm": MessageLookupByLibrary.simpleMessage("确定"),
     "consent_agree": MessageLookupByLibrary.simpleMessage("同意"),
     "consent_body_optional": MessageLookupByLibrary.simpleMessage(
-      "为实现崩溃诊断、产品分析与广告展示等附加功能，我们需要在取得你的同意后处理部分设备信息。若你不同意，这些附加功能将保持关闭，其余功能（含数据更新、云备份）不受影响。你可随时在「设置 → 隐私与数据」中撤回同意、关闭个性化广告或注销账号。",
+      "为实现崩溃诊断与产品分析等附加功能，我们需要在取得你的同意后处理部分设备信息。若你不同意，这些附加功能将保持关闭，其余功能（含数据更新、云备份）不受影响。你可随时在「设置 → 隐私与数据」中撤回同意或注销账号。",
     ),
     "consent_disagree": MessageLookupByLibrary.simpleMessage("不同意"),
     "consent_title": MessageLookupByLibrary.simpleMessage("隐私政策"),
@@ -1378,9 +1378,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "web_domain_choice_hint": MessageLookupByLibrary.simpleMessage("大陆地区请选择国内节点\n网页版仅推荐PC用户使用，手机版网页性能较差且bug较多如无故刷新"),
     "withdraw_consent": MessageLookupByLibrary.simpleMessage("撤回隐私同意"),
     "withdraw_consent_confirm": MessageLookupByLibrary.simpleMessage(
-      "撤回后，Chaldea 将停止为广告展示、崩溃诊断、产品分析等非基本功能处理你的数据；其余功能（含数据更新、云备份）不受影响。你可以随时重新同意。",
+      "撤回后，Chaldea 将停止为崩溃诊断与产品分析等非基本功能处理你的数据；其余功能（含数据更新、云备份）不受影响。你可以随时重新同意。",
     ),
-    "withdraw_consent_desc": MessageLookupByLibrary.simpleMessage("广告、崩溃诊断与产品分析将停止；其余功能不受影响。"),
+    "withdraw_consent_desc": MessageLookupByLibrary.simpleMessage("崩溃诊断与产品分析将停止；其余功能不受影响。"),
     "words_separate": m12,
     "xapk_cancel_and_pick": MessageLookupByLibrary.simpleMessage("取消下载并选择"),
     "xapk_cancel_download_to_pick": MessageLookupByLibrary.simpleMessage("文件正在下载中。是否取消下载并改为选择本地文件？"),

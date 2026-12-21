@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Build
 import androidx.annotation.NonNull
 import androidx.core.content.FileProvider
-import cc.narumi.chaldea.splash.GroMoreSplash
 import cc.narumi.chaldea.xapk.XapkInstaller
 import io.flutter.plugins.GeneratedPluginRegistrant
 
@@ -22,7 +21,6 @@ class MainActivity: FlutterActivity() {
     private val xapkInstaller by lazy { XapkInstaller(this) }
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        flutterEngine.plugins.add(GroMoreSplash())
         // XAPK install state stream: {phase, progress, bytes, totalBytes, error, message}
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, _xapkEventChannel)
             .setStreamHandler(xapkInstaller)

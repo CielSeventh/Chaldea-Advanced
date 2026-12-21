@@ -13,10 +13,6 @@ allprojects {
         //  maven {
         //      setUrl("https://maven.aliyun.com/repository/gradle-plugin")
         //  }
-        // GroMore SDK Maven
-        maven {
-            setUrl("https://artifact.bytedance.com/repository/pangle")
-        }
         google()
         mavenCentral()
     }
@@ -34,17 +30,6 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
-}
-
-// GroMore declares compileSdk 31, below the minimum required by its AndroidX dependencies.
-subprojects {
-    if (name == "unionad_android") {
-        afterEvaluate {
-            extensions.configure<com.android.build.api.dsl.LibraryExtension> {
-                compileSdk = project(":app").extensions.getByType<com.android.build.api.dsl.ApplicationExtension>().compileSdk
-            }
-        }
-    }
 }
 
 // Force Kotlin version alignment for plugin subprojects that declare their own

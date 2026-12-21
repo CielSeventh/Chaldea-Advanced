@@ -415,7 +415,6 @@ DisplaySettings _$DisplaySettingsFromJson(Map json) => $checkedCreate('DisplaySe
     enableMouseDrag: $checkedConvert('enableMouseDrag', (v) => v as bool? ?? true),
     globalSelection: $checkedConvert('globalSelection', (v) => v as bool? ?? false),
     forceEdgeSwipePopGesture: $checkedConvert('forceEdgeSwipePopGesture', (v) => v as bool? ?? false),
-    ad: $checkedConvert('ad', (v) => v == null ? null : AdSetting.fromJson(Map<String, dynamic>.from(v as Map))),
     privacy: $checkedConvert(
       'privacy',
       (v) => v == null ? null : PrivacySetting.fromJson(Map<String, dynamic>.from(v as Map)),
@@ -448,7 +447,6 @@ Map<String, dynamic> _$DisplaySettingsToJson(DisplaySettings instance) => <Strin
   'enableMouseDrag': instance.enableMouseDrag,
   'globalSelection': instance.globalSelection,
   'forceEdgeSwipePopGesture': instance.forceEdgeSwipePopGesture,
-  'ad': instance.ad.toJson(),
   'privacy': instance.privacy.toJson(),
   'showDebugFab': instance.showDebugFab,
 };
@@ -578,45 +576,6 @@ PrivacyPermissionCatalog _$PrivacyPermissionCatalogFromJson(Map json) =>
       );
       return val;
     });
-
-AdSetting _$AdSettingFromJson(Map json) => $checkedCreate('AdSetting', json, ($checkedConvert) {
-  final val = AdSetting(
-    enabled: $checkedConvert('enabled', (v) => $enumDecodeNullable(_$AdFeatureStateEnumMap, v) ?? .defaults),
-    banner: $checkedConvert('banner', (v) => $enumDecodeNullable(_$AdFeatureStateEnumMap, v) ?? .defaults),
-    splash: $checkedConvert('splash', (v) => $enumDecodeNullable(_$AdFeatureStateEnumMap, v) ?? .defaults),
-    interstitial: $checkedConvert('interstitial', (v) => $enumDecodeNullable(_$AdFeatureStateEnumMap, v) ?? .defaults),
-    ignoreRemote: $checkedConvert('ignoreRemote', (v) => v as bool? ?? false),
-    personalizedAds: $checkedConvert('personalizedAds', (v) => v as bool?),
-    attAuthorized: $checkedConvert('attAuthorized', (v) => v as bool?),
-    lastAttRequestTime: $checkedConvert('lastAttRequestTime', (v) => (v as num?)?.toInt() ?? 0),
-    splashConfigFetchedAt: $checkedConvert('splashConfigFetchedAt', (v) => (v as num?)?.toInt() ?? 0),
-    splashImpressions: $checkedConvert(
-      'splashImpressions',
-      (v) => (v as List<dynamic>?)?.map((e) => (e as num).toInt()).toList(),
-    ),
-  );
-  return val;
-});
-
-Map<String, dynamic> _$AdSettingToJson(AdSetting instance) => <String, dynamic>{
-  'enabled': _$AdFeatureStateEnumMap[instance.enabled]!,
-  'banner': _$AdFeatureStateEnumMap[instance.banner]!,
-  'splash': _$AdFeatureStateEnumMap[instance.splash]!,
-  'interstitial': _$AdFeatureStateEnumMap[instance.interstitial]!,
-  'ignoreRemote': instance.ignoreRemote,
-  'personalizedAds': instance.personalizedAds,
-  'attAuthorized': instance.attAuthorized,
-  'lastAttRequestTime': instance.lastAttRequestTime,
-  'splashConfigFetchedAt': instance.splashConfigFetchedAt,
-  'splashImpressions': instance.splashImpressions,
-};
-
-const _$AdFeatureStateEnumMap = {
-  AdFeatureState.defaults: 'defaults',
-  AdFeatureState.on: 'on',
-  AdFeatureState.off: 'off',
-  AdFeatureState.forcedOn: 'forcedOn',
-};
 
 CarouselSetting _$CarouselSettingFromJson(Map json) => $checkedCreate('CarouselSetting', json, ($checkedConvert) {
   final val = CarouselSetting(

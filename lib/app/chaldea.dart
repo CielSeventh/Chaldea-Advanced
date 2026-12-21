@@ -23,7 +23,6 @@ import 'package:chaldea/widgets/widgets.dart';
 
 import '../generated/l10n.dart';
 import '../models/models.dart';
-import '../packages/ads/ads.dart';
 import '../packages/language.dart';
 import '../packages/method_channel/method_channel_chaldea.dart';
 import '../packages/network.dart';
@@ -188,12 +187,7 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
     if (PlatformU.isWindows) {
       MethodChannelChaldea.setWindowPos();
     }
-    if (db.settings.display.privacy.needsConsent || db.settings.tips.starter) {
-      AppAds.skipSplashForEntry();
-    }
     await _ensurePrivacyConsent(context);
-    AppAds.openSplashStartupWindow();
-    AppAds.init();
 
     // Silent migration of legacy Worker tokens runs in the background after the
     // first frame. No overlay/mask — users can interact with the app while it
@@ -216,7 +210,6 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
 
     if (db.settings.platform.showSystemTray) AppWindowUtil.setTray();
 
-    unawaited(AppAds.init());
     if (db.settings.network.autoUpdateApp &&
         !kIsWeb &&
         (DateTime.now().timestamp - db.settings.misc.lastLaunchTime > 7 * kSecsPerDay ||

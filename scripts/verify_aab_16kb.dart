@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -7,8 +8,7 @@ import 'dart:typed_data';
 ///   dart run scripts/verify_aab_16kb.dart `<path-to-aab>`
 ///
 /// Google Play requires every 64-bit native library to declare
-/// `PT_LOAD p_align >= 0x4000`. This check is purely about page-size alignment;
-/// it does not reject ad SDK artifacts, which are allowed in release bundles.
+/// `PT_LOAD p_align >= 0x4000`. 광고 SDK가 패키지에 남아 있어도 실패한다.
 void main(List<String> args) {
   if (args.length != 1) {
     stderr.writeln('Usage: dart run scripts/verify_aab_16kb.dart <path-to-aab>');
@@ -49,6 +49,13 @@ void main(List<String> args) {
 void _inspect(Directory root, List<String> failures) {
   final files = root.listSync(recursive: true).whereType<File>().toList();
   final names = files.map((file) => file.path.substring(root.path.length + 1)).toList();
+
+  final adSdk = RegExp(r'gromore|unionad|pangle|pangolin|bytedance|open_?ad_?sdk|buadsdk|ads-cn', caseSensitive: false);
+  for (final name in names) {
+    if (adSdk.hasMatch(name)) {
+      failures.add('forbidden artifact: $name');
+    }
+  }
 
   for (final required in ['libapp.so', 'libflutter.so']) {
     if (!names.any((name) => name.endsWith('arm64-v8a/$required'))) {
@@ -96,6 +103,32 @@ void _inspect(Directory root, List<String> failures) {
     failures.add('no 64-bit native libraries found');
   }
   stdout.writeln('[verify-16kb] checked $checked64 64-bit / $checked32 32-bit libraries');
+
+  final manifest = File('${root.path}/base/manifest/AndroidManifest.xml');
+  if (manifest.existsSync()) {
+    final bytes = manifest.readAsBytesSync();
+    for (final needle in [
+      'TTFileProvider',
+      'openadsdk',
+      'bytedance',
+      'TT_PANGOLIN',
+      'permission.AD_ID',
+      'unionad',
+      'gromore',
+    ]) {
+      if (_containsEncoded(bytes, needle)) {
+        failures.add('AndroidManifest.xml still contains "$needle"');
+      }
+    }
+  }
+
+  for (final dex in files.where((file) => file.path.endsWith('.dex'))) {
+    final text = latin1.decode(dex.readAsBytesSync(), allowInvalid: true);
+    final match = adSdk.firstMatch(text);
+    if (match != null) {
+      failures.add('${dex.path.substring(root.path.length + 1)} still contains ${match.group(0)}');
+    }
+  }
 }
 
 /// Returns the `p_align` value of every `PT_LOAD` program header.
@@ -120,4 +153,29 @@ List<int> _elfLoadAligns(Uint8List bytes) {
     result.add(is64 ? u64(offset + 48) : u32(offset + 28));
   }
   return result;
+}
+
+/// Searches both ASCII and UTF-16LE, since Android binary XML stores strings
+/// in either encoding.
+bool _containsEncoded(List<int> bytes, String needle) {
+  final ascii = latin1.decode(bytes, allowInvalid: true).toLowerCase();
+  if (ascii.contains(needle.toLowerCase())) return true;
+
+  final utf16 = <int>[];
+  for (final unit in needle.codeUnits) {
+    utf16
+      ..add(unit & 0xff)
+      ..add((unit >> 8) & 0xff);
+  }
+  for (var i = 0; i + utf16.length <= bytes.length; i++) {
+    var match = true;
+    for (var j = 0; j < utf16.length; j++) {
+      if (bytes[i + j] != utf16[j]) {
+        match = false;
+        break;
+      }
+    }
+    if (match) return true;
+  }
+  return false;
 }

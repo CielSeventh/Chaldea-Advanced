@@ -3,7 +3,6 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:chaldea/app/app.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
-import 'package:chaldea/packages/ads/ads.dart';
 import 'package:chaldea/packages/analysis/analysis.dart';
 import 'package:chaldea/packages/app_info.dart';
 import 'package:chaldea/utils/utils.dart';
@@ -12,7 +11,6 @@ import 'package:chaldea/widgets/widgets.dart';
 
 import '../../auth/delete_account_page.dart';
 import '../../common/web_page.dart';
-import 'display_settings/ad_setting.dart';
 import 'feedback_page.dart';
 import 'privacy_permissions_page.dart';
 
@@ -69,22 +67,6 @@ class _PrivacyCenterPageState extends State<PrivacyCenterPage> {
           TileGroup(
             header: S.current.privacy_data_switches,
             children: [
-              if (!db.settings.remoteConfig.ad.forceNonPersonalized)
-                SwitchListTile.adaptive(
-                  value: AppAds.shouldPersonalizeAds,
-                  title: Text(S.current.personalized_ads),
-                  subtitle: Text(S.current.personalized_ads_desc),
-                  onChanged: (v) {
-                    setState(() => db.settings.display.ad.personalizedAds = v);
-                    db.notifySettings();
-                    AppAds.onPersonalizedAdsChanged();
-                  },
-                ),
-              ListTile(
-                title: Text(S.current.ad),
-                trailing: Icon(DirectionalIcons.keyboard_arrow_forward(context)),
-                onTap: () => router.push(child: const AdSettingPage()),
-              ),
               SwitchListTile.adaptive(
                 value: privacy.crashReportEnabled,
                 title: Text(S.current.crash_report),
@@ -132,7 +114,7 @@ class _PrivacyCenterPageState extends State<PrivacyCenterPage> {
                 onTap: () => router.push(child: const DeleteAccountPage()),
               ),
               if (AppInfo.isDebugOn)
-                ListTile(title: const Text('Reset Privacy & Ads'), onTap: () => resetPrivacyAndAdsForDebug(context)),
+                ListTile(title: const Text('Reset Privacy'), onTap: () => resetPrivacyForDebug(context)),
             ],
           ),
           TileGroup(
@@ -164,7 +146,6 @@ class _PrivacyCenterPageState extends State<PrivacyCenterPage> {
 
   Future<void> _agreeNow() async {
     await applyPrivacyConsent(true);
-    AppAds.init();
     if (mounted) setState(() {});
   }
 
@@ -202,17 +183,15 @@ Future<void> applyPrivacyConsent(bool agreed) async {
     AppInfo.onConsentWithdrawn();
   }
   db.notifySettings();
-  AppAds.notifyChanged();
   if (wasDebugOn != AppInfo.isDebugOn) db.notifyAppUpdate();
 }
 
-/// Debug-only: resets consent and ad prefs; restart to see the first-launch flow.
-Future<void> resetPrivacyAndAdsForDebug(BuildContext context) async {
+Future<void> resetPrivacyForDebug(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Reset privacy & ads (debug)'),
-      content: const Text('Clear consent and ad settings? The first-launch dialog will appear on the next app start.'),
+      title: const Text('Reset privacy (debug)'),
+      content: const Text('Clear consent? The first-launch dialog will appear on the next app start.'),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(S.current.cancel)),
         FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(S.current.ok)),
@@ -226,22 +205,10 @@ Future<void> resetPrivacyAndAdsForDebug(BuildContext context) async {
     ..consentAsked = false
     ..crashReportEnabled = true
     ..analyticsEnabled = true;
-  db.settings.display.ad
-    ..enabled = .defaults
-    ..banner = .defaults
-    ..splash = .defaults
-    ..interstitial = .defaults
-    ..ignoreRemote = false
-    ..personalizedAds = null
-    ..attAuthorized = null
-    ..lastAttRequestTime = 0
-    ..splashImpressions.clear();
   AppAnalysis.instance.halt();
-  AppAds.resetInitState();
   AppInfo.onConsentWithdrawn();
   db.notifySettings();
-  AppAds.notifyChanged();
-  EasyLoading.showInfo('Privacy & ads reset. Restart the app to see the first-launch dialog.');
+  EasyLoading.showInfo('Privacy reset. Restart the app to see the first-launch dialog.');
 }
 
 /// First-launch consent dialog: two explicit actions, not barrier-dismissible.

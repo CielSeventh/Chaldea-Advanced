@@ -19,7 +19,6 @@ import 'package:chaldea/app/modules/common/builders.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
 import 'package:chaldea/models/userdata/version.dart';
-import 'package:chaldea/packages/ads/ads.dart';
 import 'package:chaldea/packages/app_info.dart';
 import 'package:chaldea/packages/network.dart';
 import 'package:chaldea/packages/packages.dart';
@@ -388,17 +387,12 @@ class AppNewsCarousel extends StatefulWidget {
 }
 
 class _AppNewsCarouselState extends State<AppNewsCarousel> {
-  static const _bannerPage = SizedBox.expand(key: ValueKey('home-banner-page'));
   static const _dotSize = 9.0;
 
   final ValueNotifier<int> _carouselIndex = ValueNotifier(0);
-  final ValueNotifier<int> _adPageChanges = ValueNotifier(0);
   final CarouselSliderController _carouselController = CarouselSliderController();
   final PageStorageBucket _carouselStorage = PageStorageBucket();
   List<Object> _pageIds = const [];
-  bool _visitedBannerPage = false;
-  bool _scrolling = false;
-  bool _pendingAdUpdate = false;
 
   CarouselSetting get carouselSetting => db.settings.carousel;
 
@@ -406,37 +400,12 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
   void initState() {
     super.initState();
     carouselSetting.needUpdate = carouselSetting.shouldUpdate;
-    AppAds.changes.addListener(_onAdsChanged);
-    AppAds.homeBannerReady.addListener(_onAdsChanged);
   }
 
   @override
   void dispose() {
-    AppAds.changes.removeListener(_onAdsChanged);
-    AppAds.homeBannerReady.removeListener(_onAdsChanged);
-    _adPageChanges.dispose();
     _carouselIndex.dispose();
     super.dispose();
-  }
-
-  void _onAdsChanged() {
-    _pendingAdUpdate = _scrolling;
-    if (!_scrolling) _adPageChanges.value++;
-  }
-
-  bool _onCarouselScroll(ScrollNotification notification) {
-    if (notification.depth != 0) return false;
-    if (notification is ScrollStartNotification) {
-      _scrolling = true;
-    } else if (notification is ScrollEndNotification) {
-      _scrolling = false;
-      if (_pendingAdUpdate) {
-        WidgetsBinding.instance.endOfFrame.then((_) {
-          if (mounted && _pendingAdUpdate) _onAdsChanged();
-        });
-      }
-    }
-    return false;
   }
 
   @override
@@ -451,7 +420,6 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
     if (news.isEmpty) {
       news.add((
         id: 'home-carousel-fallback',
-        pinned: false,
         child: GestureDetector(
           onTap: () {
             launch(ChaldeaUrl.docHome);
@@ -466,16 +434,13 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
         ),
       ));
     }
-    return ValueListenableBuilder<int>(
-      valueListenable: _adPageChanges,
-      builder: (context, _, child) => _buildCarousel(context, limitOption, _insertBannerPages(context, news)),
-    );
+    return _buildCarousel(context, limitOption, news);
   }
 
   Widget _buildCarousel(
     BuildContext context,
     CarouselLimitHeightOption limitOption,
-    List<({Object id, Widget child, bool pinned})> pages,
+    List<({Object id, Widget child})> pages,
   ) {
     final pageIds = [for (final page in pages) page.id];
     if (!listEquals(_pageIds, pageIds)) {
@@ -483,13 +448,7 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
       final index = activeId == null ? -1 : pageIds.indexOf(activeId);
       _carouselIndex.value = index >= 0 ? index : _carouselIndex.value.clamp(0, pages.length - 1);
       _pageIds = pageIds;
-      // A replaced PageView can dispose its scroll activity without sending ScrollEnd.
-      _scrolling = false;
-      _pendingAdUpdate = false;
     }
-    final banner = pages.any((page) => identical(page.child, _bannerPage))
-        ? _buildBanner(limitOption.viewportFraction)
-        : null;
 
     final options = CarouselOptions(
       height: limitOption.height,
@@ -508,32 +467,19 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
       // Anchor it to the same news card at its new logical index.
       child: PageStorage(
         bucket: _carouselStorage,
-        child: NotificationListener<ScrollNotification>(
-          onNotification: _onCarouselScroll,
-          child: CarouselSlider(
-            key: ObjectKey(_pageIds),
-            carouselController: _carouselController,
-            items: [for (final page in pages) page.child],
-            options: options,
-          ),
+        child: CarouselSlider(
+          key: ObjectKey(_pageIds),
+          carouselController: _carouselController,
+          items: [for (final page in pages) page.child],
+          options: options,
         ),
       ),
       builder: (context, index, carousel) {
         final activeIndex = index.clamp(0, pages.length - 1);
-        final showBanner = identical(pages[activeIndex].child, _bannerPage);
-        _visitedBannerPage = banner != null && (_visitedBannerPage || showBanner);
-
-        // Banner pages are transparent so every lap can reuse the platform
-        // view below the carousel and touches can reach that view directly.
         return Stack(
           alignment: Alignment.bottomCenter,
           children: [
-            if (banner != null && _visitedBannerPage)
-              Positioned.fill(
-                bottom: pages.length > 1 ? _dotSize : 0,
-                child: Offstage(offstage: !showBanner, child: banner),
-              ),
-            IgnorePointer(ignoring: showBanner, child: carousel),
+            carousel!,
             if (pages.length > 1)
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -557,34 +503,10 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
     );
   }
 
-  Widget _buildBanner(double viewportFraction) {
-    const options = AdOptions.homeCarousel;
-    final size = options.size!;
-    return FractionallySizedBox(
-      widthFactor: viewportFraction,
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: BannerAdWidget(
-          options: options,
-          placeholder: (_) => SizedBox(
-            width: size.width.toDouble(),
-            height: size.height.toDouble(),
-            child: const CachedImage(
-              imageUrl: 'https://docs.chaldea.center/images/banner.jpg',
-              cachedOption: CachedImageOption(fit: BoxFit.cover),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<({Object id, Widget child, bool pinned})> _getNewsPages(double? height, double aspectRatio) {
+  List<({Object id, Widget child})> _getNewsPages(double? height, double aspectRatio) {
     if (kScreenshotMode) return [];
     if (widget.pages case final pages?) {
-      return [
-        for (final (index, page) in pages.indexed) (id: ('custom', page.key ?? index), child: page, pinned: false),
-      ];
+      return [for (final (index, page) in pages.indexed) (id: ('custom', page.key ?? index), child: page)];
     }
     if (carouselSetting.needUpdate) {
       AppNewsCarousel.resolveSliderImageUrls().then((_) {
@@ -605,7 +527,7 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
       if (a.priority != b.priority) return a.priority - b.priority;
       return a.startTime.compareTo(b.startTime);
     });
-    final slides = <({Object id, Widget child, bool pinned})>[];
+    final slides = <({Object id, Widget child})>[];
     final occurrences = <Object, int>{};
     for (final item in items) {
       if (item.priority < 0 && !kDebugMode) continue;
@@ -669,38 +591,9 @@ class _AppNewsCarouselState extends State<AppNewsCarousel> {
         item.child?.key ?? item.child,
       );
       final occurrence = occurrences.update(identity, (count) => count + 1, ifAbsent: () => 0);
-      slides.add((id: (identity, occurrence), child: child, pinned: item.type == 1));
+      slides.add((id: (identity, occurrence), child: child));
     }
     return slides;
-  }
-
-  List<({Object id, Widget child, bool pinned})> _insertBannerPages(
-    BuildContext context,
-    List<({Object id, Widget child, bool pinned})> news,
-  ) {
-    if (widget.pages != null ||
-        !AppAds.homeBannerReady.value ||
-        AppAds.groMoreConfig?.placements.homeBanner == null ||
-        !AppAds.shouldShowBannerAd(context)) {
-      return news;
-    }
-
-    final frequency = AppAds.bannerFrequency > 0 ? AppAds.bannerFrequency : 4;
-    final bannerCount = news.where((slide) => !slide.pinned).length ~/ frequency;
-    final lastPinned = news.lastIndexWhere((slide) => slide.pinned);
-    var newsSinceBanner = 0;
-    var bannersInserted = 0;
-    final pages = <({Object id, Widget child, bool pinned})>[];
-    for (final (index, slide) in news.indexed) {
-      pages.add(slide);
-      if (bannersInserted == bannerCount || index < lastPinned) continue;
-      if (index == lastPinned || ++newsSinceBanner == frequency) {
-        pages.add((id: ('banner', bannersInserted), child: _bannerPage, pinned: false));
-        bannersInserted++;
-        newsSinceBanner = 0;
-      }
-    }
-    return pages;
   }
 
   void onTap(CarouselItem item) {

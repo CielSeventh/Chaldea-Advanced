@@ -22,7 +22,6 @@ RemoteConfig _$RemoteConfigFromJson(Map json) => $checkedCreate('RemoteConfig', 
     ),
     silenceStart: $checkedConvert('silenceStart', (v) => (v as num?)?.toInt() ?? 0),
     silenceEnd: $checkedConvert('silenceEnd', (v) => (v as num?)?.toInt() ?? 0),
-    ad: $checkedConvert('ad', (v) => v == null ? null : AdConfig.fromJson(Map<String, dynamic>.from(v as Map))),
     versionConstraints: $checkedConvert(
       'versionConstraints',
       (v) => v == null ? null : VersionConstraintsSetting.fromJson(Map<String, dynamic>.from(v as Map)),
@@ -37,7 +36,6 @@ Map<String, dynamic> _$RemoteConfigToJson(RemoteConfig instance) => <String, dyn
   'urls': instance.urls.toJson(),
   'silenceStart': instance.silenceStart,
   'silenceEnd': instance.silenceEnd,
-  'ad': instance.ad.toJson(),
   'versionConstraints': instance.versionConstraints?.toJson(),
 };
 
