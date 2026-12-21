@@ -9,7 +9,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SDK = re.compile(r'gromore|unionad|open_?ad_?sdk|pangle|pangolin|bytedance|buadsdk|ads-cn|'
+SDK = re.compile(r'gromore|unionad|open_?ad_?sdk|'
+                 r'(?<![a-z0-9])(?:lib)?pangle|pangolin|bytedance|buadsdk|ads-cn|'
                  r'TTFileProvider|SKAdNetworkItems|'
                  r'AppAds\.|BannerAdWidget|AdSettingPage|AdTestPage|APP_BUNDLE_CONFIG_JSON', re.I)
 
@@ -25,8 +26,11 @@ def contains_ads(source, *, dart=False):
 class MobileAdsTest(unittest.TestCase):
     def test_residue(self):
         for text in ('flutter_gromore_ads', 'flutter_unionad', 'unionad_ios', 'GroMoreSplash.register',
-                     'Pangle', 'BUAdSDK', 'Ads-CN-Beta', 'AppAds.init()', 'TTFileProvider', 'permission.AD_ID'):
+                     'Pangle', 'PangleSdk', 'io.bidmachine.adapters.pangle', 'libpangle.so',
+                     'BUAdSDK', 'Ads-CN-Beta', 'AppAds.init()', 'TTFileProvider', 'permission.AD_ID'):
             self.assertTrue(contains_ads(text), text)
+        for text in ('sweepAngle', 'topAngle', 'spangle'):
+            self.assertFalse(contains_ads(text), text)
         self.assertFalse(contains_ads('<uses-permission android:name="permission.AD_ID" tools:node="remove" />'))
 
     def test_mobile_sources(self):
@@ -80,6 +84,11 @@ class MobileAdsTest(unittest.TestCase):
         struct.pack_into('<I', library, 64, 1)
         cases = [
             (0x4000, '', '', ''),
+            (0x4000, 'sweepAngle\x00topAngle\x00spangle', '', ''),
+            (0x4000, 'Lio/bidmachine/adapters/pangle/Adapter;', '', 'pangle'),
+            (0x4000, 'com.pangle.sdk', '', 'pangle'),
+            (0x4000, 'Lcom/example/PangleSdk;', '', 'Pangle'),
+            (0x4000, '', '', 'libpangle.so'),
             (0x1000, '', '', 'p_align=0x1000'),
             (0x4000, 'Lcom/example/UnionadPlugin;', '', 'Unionad'),
             (0x4000, '', 'com.google.android.gms.permission.AD_ID', 'permission.AD_ID'),
@@ -92,6 +101,8 @@ class MobileAdsTest(unittest.TestCase):
                     with zipfile.ZipFile(bundle, 'w') as archive:
                         for name in ('libapp.so', 'libflutter.so'):
                             archive.writestr('base/lib/arm64-v8a/' + name, library)
+                        if error == 'libpangle.so':
+                            archive.writestr('base/lib/arm64-v8a/libpangle.so', library)
                         archive.writestr('base/dex/classes.dex', dex)
                         archive.writestr('base/manifest/AndroidManifest.xml', permission.encode('utf-16-le'))
                     result = subprocess.run(['dart', 'scripts/verify_aab_16kb.dart', bundle], cwd=ROOT,

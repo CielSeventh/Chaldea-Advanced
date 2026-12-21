@@ -50,7 +50,10 @@ void _inspect(Directory root, List<String> failures) {
   final files = root.listSync(recursive: true).whereType<File>().toList();
   final names = files.map((file) => file.path.substring(root.path.length + 1)).toList();
 
-  final adSdk = RegExp(r'gromore|unionad|pangle|pangolin|bytedance|open_?ad_?sdk|buadsdk|ads-cn', caseSensitive: false);
+  final adSdk = RegExp(
+    r'gromore|unionad|(?<![a-z0-9])(?:lib)?pangle|pangolin|bytedance|open_?ad_?sdk|buadsdk|ads-cn',
+    caseSensitive: false,
+  );
   for (final name in names) {
     if (adSdk.hasMatch(name)) {
       failures.add('forbidden artifact: $name');
