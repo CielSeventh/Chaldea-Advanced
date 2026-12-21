@@ -502,7 +502,9 @@ class Servant extends BasicServant {
 
   String? get charaGraph => extraAssets.charaGraph.ascension?[1];
 
-  String? get customIcon {
+  String? get customIcon => resolveCustomIcon();
+
+  String? resolveCustomIcon({int? currentAscension}) {
     if (originalCollectionNo <= 0) return borderedIcon;
     String? _icon;
     if (isCollectionSvt) {
@@ -516,7 +518,7 @@ class Servant extends BasicServant {
     }
     int ascension = db.userData.svtAscensionIcon;
     if (db.userData.svtAscensionIcon == -1 && isUserSvt) {
-      ascension = status.cur.ascension;
+      ascension = currentAscension ?? status.cur.ascension;
     }
     if (ascensionImage.isNotEmpty && isCollectionSvt) {
       final limits = ascensionImage.where((e) => e.limitCount == ascension).toList();

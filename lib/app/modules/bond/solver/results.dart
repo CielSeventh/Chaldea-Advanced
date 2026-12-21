@@ -87,7 +87,7 @@ class BondSolverResultsTab extends StatelessWidget {
     final prepared = team.cachedAscensionRequirement(slot.position);
     if (prepared != null) return prepared;
     final quest = this.quest;
-    if (quest == null) return const BondAscensionRequirement([], []);
+    if (quest == null || team.slots.any(_missingServant)) return const BondAscensionRequirement([], []);
     final cache = _ascensions[team] ??= {};
     return cache.putIfAbsent(
       slot.position,
@@ -363,9 +363,23 @@ class BondSolverResultsTab extends StatelessWidget {
     );
   }
 
+  bool _missingServant(BondSolvedSlot slot) {
+    return !slot.isSupport && slot.servantId != null && !db.gameData.servantsById.containsKey(slot.servantId);
+  }
+
   BattleTeamFormation _previewFormation(BondSolvedTeam team) {
+    final missing = team.slots.where(_missingServant).toList();
+    if (missing.isNotEmpty) {
+      team = BondSolvedTeam(team.totalBond, team.totalCost, [
+        for (final slot in team.slots)
+          if (!missing.contains(slot)) slot,
+      ]);
+    }
     final applied = team.applyTo(formation, option.copy());
     final preview = applied.toFormationData();
+    for (final slot in missing) {
+      preview.svts[slot.position] = null;
+    }
     for (final slot in team.slots) {
       if (!slot.isSupport) continue;
       preview.svts[slot.position] =
@@ -375,18 +389,19 @@ class BondSolverResultsTab extends StatelessWidget {
     return preview;
   }
 
-  /// The slot's account-owned servant, or null for support/NPC/unresolvable ids.
-  Servant? _ownServant(BondSolvedSlot slot) {
-    final id = slot.servantId;
-    if (id == null || slot.isSupport) return null;
-    final svt = db.gameData.servantsById[id] ?? db.gameData.entities[id];
-    return svt is Servant ? svt : null;
+  SvtStatus? _ownedStatus(BondSolvedSlot slot, BasicServant? svt) {
+    if (slot.isSupport || svt is! Servant) return null;
+    final collectionNo = svt.id == kFrancescaSvtId ? 467 : svt.collectionNo;
+    if (collectionNo <= 0) return null;
+    final status = db.curUser.servants[collectionNo];
+    return status?.favorite == true ? status : null;
   }
 
   String _bondLevelText(BondSolvedSlot slot) {
-    final status = _ownServant(slot)?.status;
-    if (status?.favorite != true) return 'Lv.-';
-    return 'Lv.${status!.bond}/${status.cur.bondLimit}';
+    final svt = db.gameData.servantsById[slot.servantId] ?? db.gameData.entities[slot.servantId];
+    final status = _ownedStatus(slot, svt);
+    if (status == null) return 'Lv.-';
+    return 'Lv.${status.bond}/${status.cur.bondLimit}';
   }
 
   Widget _bondValues(BuildContext context, BondSolvedTeam team) {
@@ -478,10 +493,12 @@ class BondSolverResultsTab extends StatelessWidget {
     );
     final requirement = _ascensionRequirement(team, target);
     final targetSvt = db.gameData.servantsById[target.servantId] ?? db.gameData.entities[target.servantId];
-    final ownSvt = _ownServant(target);
-    final status = ownSvt?.status;
-    final favoriteStatus = status?.favorite == true ? status : null;
-    final nextBond = ownSvt == null || favoriteStatus == null ? null : favoriteStatus.bondNext(ownSvt);
+    final favoriteStatus = _ownedStatus(target, targetSvt);
+    final nextBond = targetSvt is Servant ? favoriteStatus?.bondNext(targetSvt) : null;
+    final icon = targetSvt is Servant
+        ? targetSvt.resolveCustomIcon(currentAscension: favoriteStatus?.cur.ascension ?? 0) ??
+              Atlas.common.unknownEnemyIcon
+        : null;
     final formSvt = (target.fixedServant ? formation.svts[target.position].dispSvt : null) ?? targetSvt;
     String limitName(int limit) {
       final name = formSvt is Servant ? formSvt.getLimitName(limit) : '$limit';
@@ -499,7 +516,9 @@ class BondSolverResultsTab extends StatelessWidget {
           TextSpan(
             children: [
               if (targetSvt != null) ...[
-                CenterWidgetSpan(child: targetSvt.iconBuilder(context: context, width: 36)),
+                CenterWidgetSpan(
+                  child: targetSvt.iconBuilder(context: context, width: 36, overrideIcon: icon),
+                ),
                 const TextSpan(text: ' '),
               ],
               TextSpan(text: targetSvt?.lName.l ?? 'SVT ${target.servantId}'),
@@ -517,7 +536,7 @@ class BondSolverResultsTab extends StatelessWidget {
                 '${S.current.bond} Lv.',
                 favoriteStatus == null ? '-' : '${favoriteStatus.bond}/${favoriteStatus.cur.bondLimit}',
               ),
-              _bondDetailRow('NEXT', nextBond == null || nextBond == 0 ? '-' : nextBond.formatSep()),
+              _bondDetailRow('NEXT', nextBond == null || nextBond <= 0 ? '-' : nextBond.formatSep()),
               _bondDetailRow(S.current.base_bond, _formatBond(quest.bond)),
               _bondDetailRow(
                 '${S.current.total} ${S.current.bond}',
