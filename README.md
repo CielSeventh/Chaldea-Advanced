@@ -1,118 +1,49 @@
-<p align="center"><img alt="Chaldea logo" src="https://raw.githubusercontent.com/chaldea-center/chaldea/master/res/img/launcher_icon/app_icon_rounded.png" width="128"></p>
+# Chaldea-Advanced
 
-# [Chaldea](https://github.com/chaldea-center/chaldea)
+Chaldea-Advanced는 Fate/Grand Order 플레이어를 위한 [Chaldea](https://github.com/chaldea-center/chaldea)의 비공식 포크입니다. 원본의 서번트·개념예장 도감, 육성 및 주회 계획, 모의 전투 기능을 유지하면서 한국어 표시와 퀘스트 검색, 인연작 편성을 개선했습니다.
 
-[![platforms](https://img.shields.io/badge/platform-web_|_android_|_ios_|_windows_|_macos_|_linux-blue)](https://github.com/chaldea-center/chaldea/releases)
-[![release](https://img.shields.io/github/v/release/chaldea-center/chaldea?sort=semver)](https://github.com/chaldea-center/chaldea/releases)
-[![license AGPL-3.0](https://img.shields.io/github/license/chaldea-center/chaldea.svg?style=flat)](https://github.com/chaldea-center/chaldea/blob/main/LICENSE)
-[![stars](https://img.shields.io/github/stars/chaldea-center/chaldea?style=social)](https://github.com/chaldea-center/chaldea/stargazers)
+## 원본 앱과 달라진 점
 
-Chaldea is a cross-platform tool for [Fate/Grand Order](https://www.fate-go.jp), composed of `Chaldeas` and `Laplace`. `Chaldeas` is a planner to help masters planning materials, servants, events. While `Laplace` is a novel battle simulator to help building your team.
+비교 기준은 이 저장소에 병합한 [Chaldea 2.6.3+993](https://github.com/chaldea-center/chaldea/tree/c27d714f34d5a3a109b1aa458626b860fb63f224)입니다.
 
-For more details or usage, please check our document: [English](https://docs.chaldea.center)
-| [中文](https://docs.chaldea.center/zh/)
+### 한국어 표시
 
-## Features
+- 앱 언어를 한국어로 설정하면 개념예장 필터의 입수 경로, 효과 대상, 카드 종류 등 29개 선택지가 한국어로 표시됩니다. 게임 데이터의 우선 언어를 바꿔도 이 선택지는 한국어로 유지됩니다.
+- 메뉴에 ‘인연작 계산’, ‘인연 보너스’, ‘클래스 스코어’, ‘로스트룸’ 등의 한국어 이름을 적용했습니다. 재료 상세에서는 이미 쓴 수량과 앞으로 필요한 수량을 ‘누적 사용량’과 ‘필요 수량’으로 구분합니다.
+- 재료 탭 이름은 게임 데이터의 번역 우선순위를 따릅니다. 한국어를 우선하면 일반·그랜드 클래스 스코어의 보드 이름도 한국어로 표시됩니다. 좁은 화면에서는 진행률이 이름 아래에 표시됩니다.
 
-### Chaldeas
+### 인연작 자동 편성
 
-- support all platforms: Android, iOS, Windows, macOS, Linux and Web.
-- profiles of **Servants**, **Craft Essences**, **Command Codes**, **Mystic Codes**, **Events**,
-  **Items** and **Summons**
-- item/material planning
-  - servants' ascension, skill, dress, append skill, palingenesis, fou-kun, etc.
-  - limit events, main records, exchange tickets and campaigns
-  - owned items
-  - Saint Quartz planning
-- free quest solver
-  - calculate the best solution of least AP or battle times according to item demands
-  - compare free quest efficiency by giving item weight
-  - master mission/weekly mission/event mission solver, customization is supported
-- summon/gacha simulator
-- import user data
-  - all needed account data from captured https traffic when login to CN/TW/JP/NA server
-  - import item/active skill/append skill data from game screenshots (realized on server side)
+- **개념예장 (보유)** 필터를 켜면 도감에 보유로 표시한 예장만 종류별로 최대 한 장씩 자동 배정합니다. 인연 보너스는 도감에 기록한 최대 해방(풀돌) 여부에 따라 계산합니다.
+- 이 필터를 켜고 예장을 한 칸에 직접 고정하면 나머지 칸에는 같은 예장을 자동으로 넣지 않습니다. 서포트 예장은 별도로 계산하므로 본인과 같은 예장을 쓸 수 있습니다.
+- 결과 목록이나 상세 정보를 열어도 프로필에 미등록 서번트의 육성 기록이 생기지 않습니다.
 
-### Laplace
+### 칼데아 게이트와 프리 퀘스트
 
-- battle simulation on any quest (ally only yet)
-- up-to-date quest data for new JP events - powered by AADB/Rayshift
-- controllable random number for damage and NP calculation
-- support custom skill to simulate some enemy/field AI effects
+- **막간의 이야기·강화 퀘스트** 에서 퀘스트명, 서번트 이름, 별명, 도감 번호로 검색할 수 있습니다. 서번트 필터와 스킬·보구 강화 조건을 함께 적용하면 전체 목록 중 몇 건이 일치하는지도 확인할 수 있습니다.
+- **어드밴스드 퀘스트** 에서는 퀘스트명으로 검색할 수 있습니다.
+- **프리 퀘스트 계산기** 의 계획·효율 탭에서 뒤로 가기를 누르면 펼쳐 둔 퀘스트가 먼저 접힙니다. 한 번 더 누르면 ‘필요 수량’ 탭으로 돌아가고, 그다음에 계산기가 닫힙니다.
 
-## Supported Platforms
+### 모바일 광고 제거
 
-| Platform | Minimum Version            |
-| -------- | -------------------------- |
-| Android  | Android 7.0 (API level 24) |
-| iOS      | iOS 15.0                   |
-| Windows  | Windows 10, x64            |
-| macOS    | macOS 12                   |
-| Linux    | Debian 10 & above          |
-| Web      | Any modern browser         |
+Android의 GitHub·Google Play·F-Droid 빌드와 iOS 빌드에서 광고 SDK를 제거했습니다. 앱 시작 화면, 홈, 소환 시뮬레이터의 광고 표시와 광고 설정 메뉴도 제거했습니다. 웹 버전의 외부 광고 스크립트는 변경하지 않았습니다.
 
-More about [Supported Platforms](https://docs.flutter.dev/reference/supported-platforms)
+## 소스에서 실행하기
 
-## Installation
+[개발 환경 안내](./CONTRIBUTING.md)와 [웹 보고서 빌드 안내](./web_views/README.md)에 따라 Flutter, Node.js, pnpm을 준비하세요. 새로 복제한 저장소에서는 Flutter 앱이 사용하는 보고서 HTML을 먼저 생성해야 합니다.
 
-### Google Play
+저장소 루트에서 다음 명령을 실행하면 macOS에서 앱을 시작할 수 있습니다.
 
-[<img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="137.5px"/>](https://play.google.com/store/apps/details?id=cc.narumi.chaldea)
-[<img alt='Get it on F-droid' src='https://fdroid.gitlab.io/artwork/badge/get-it-on.png' width="137.5px"/>](https://f-droid.org/packages/cc.narumi.chaldea.fdroid/)
+```sh
+pnpm --dir web_views install --frozen-lockfile
+pnpm --dir web_views run build:report
+flutter pub get
+flutter run -d macos
+```
 
-### App Store
+## 원본 프로젝트와 라이선스
 
-[<img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-US?size=250x83&amp;releaseDate=1610841600&h=cb0adac232fdd6b88894f78b2f349b6e" alt="Download on the App Store" width="120px">](https://apps.apple.com/us/app/chaldea/id1548713491?itsct=apps_box&itscg=30200)
+원본 앱을 개발하고 번역해 주신 [Chaldea 기여자 여러분](./CONTRIBUTORS)께 감사드립니다. 원본의 공통 기능과 사용법은 [Chaldea 공식 문서](https://docs.chaldea.center/)에서 확인할 수 있습니다. 공식 문서와 앱 스토어에서 제공하는 설치 파일은 원본 Chaldea용입니다.
 
-### Installer
-
-For Android, Windows and Linux, you can download binary assets in releases page on [Github](https://github.com/chaldea-center/chaldea/releases)
-or our [document](https://docs.chaldea.center/guide/releases) site.
-
-### Web
-
-- [https://chaldea.center](https://chaldea.center)
-- [https://cn.chaldea.center](https://cn.chaldea.center) for China Mainland(中国大陆)
-
-## Donation
-
-If you would like to support or donate for this project, please move
-to [Donation Page](https://docs.chaldea.center/guide/donation.html).
-
-## Feedback and Contribution
-
-If you have any bug report, feature request, question or want to contribute to this project, feel free to
-
-- File an [issue](https://github.com/chaldea-center/chaldea/issues/new/choose)
-- Pull request or join the collaboration
-- Discord: [https://discord.gg/5M6w5faqjP](https://discord.gg/5M6w5faqjP)
-- Email: [support@chaldea.center](mailto:support@chaldea.center)
-
-## Acknowledgements
-
-This project is built with [Flutter](https://flutter.dev). For help getting started with Flutter, view the online [documentation](https://docs.flutter.dev/).
-
-Thanks all contributors and translators help developing the app!
-
-- [CONTRIBUTORS](./CONTRIBUTORS)
-
-Chaldea is greatly inspired by
-
-- iOS app [Guda](https://bbs.nga.cn/read.php?tid=12082000)
-- WeChat mini program [FGO material programe](https://github.com/lacus87/fgo)
-
-Laplace is built with inspiration of
-
-- [FGO Teamup](https://www.fgo-teamup.com)
-- [FGO Simulator](https://github.com/SharpnelXu/FGOSimulator)
-
-And the dataset is powered by
-
-- [TYPE-MOON/FGO PROJECT](https://www.fate-go.jp/)
-- ~~DELiGHTWORKS~~ [Lasengle Inc](https://www.lasengle.co.jp/)
-- [Atlas Academy](https://atlasacademy.io/)
-- The Chinese wiki - [Mooncell](https://fgo.wiki)
-- The English wiki - [Fandom - Fate/Grand Order Wiki](https://fategrandorder.fandom.com/wiki/)
-- [FGO 効率劇場](https://sites.google.com/view/fgo-domus-aurea)
-
-Thanks for all above communities and contributors.
+- 원본 프로젝트와 데이터 출처는 [Chaldea의 감사의 글](https://github.com/chaldea-center/chaldea/blob/c27d714f34d5a3a109b1aa458626b860fb63f224/README.md#acknowledgements)에서 확인할 수 있습니다.
+- 이 저장소의 소스 코드는 [GNU AGPL v3.0](./LICENSE)을 따릅니다.
