@@ -16,7 +16,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "cc.narumi.chaldea"
+    namespace = "com.cielseventh.chaldeaadvanced"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -52,7 +52,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "cc.narumi.chaldea"
+        applicationId = "com.cielseventh.chaldeaadvanced"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         // Split APK builds add an ABI offset to the pubspec version code.
@@ -61,7 +61,7 @@ android {
         versionName = flutter.versionName
         multiDexEnabled = true
 
-        resValue("string", "app_name", "Chaldea")
+        resValue("string", "app_name", "Chaldea Advanced")
     }
 
     signingConfigs {
@@ -90,11 +90,11 @@ android {
         }
         // create("profile") {
         //     applicationIdSuffix = ".profile"
-        //     resValue("string", "app_name", "Chaldea Profile")
+        //     resValue("string", "app_name", "Chaldea Advanced Profile")
         // }
         debug {
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Chaldea Debug")
+            resValue("string", "app_name", "Chaldea Advanced Debug")
         }
     }
     lint {

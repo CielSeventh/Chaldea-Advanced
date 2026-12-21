@@ -1,4 +1,4 @@
-package cc.narumi.chaldea
+package com.cielseventh.chaldeaadvanced
 
 import android.content.Context
 import android.os.SystemClock

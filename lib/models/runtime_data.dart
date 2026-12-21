@@ -19,7 +19,7 @@ import 'userdata/local_settings.dart';
 import 'userdata/version.dart';
 
 class RuntimeData {
-  AppVersion? upgradableVersion;
+  AppVersion? get upgradableVersion => releaseDetail?.release.version;
   AppUpdateDetail? releaseDetail;
   DataVersion? upgradableDataVersion;
   AppVersion? dataRequiredAppVer;

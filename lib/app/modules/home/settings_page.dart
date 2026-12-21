@@ -9,7 +9,6 @@ import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
 import 'package:chaldea/packages/app_info.dart';
 import 'package:chaldea/packages/language.dart';
-import 'package:chaldea/packages/platform/platform.dart';
 import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/tile_items.dart';
 
@@ -258,22 +257,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   launch(ChaldeaUrl.docHome);
                 },
               ),
-              if (PlatformU.isApple)
-                ListTile(
-                  title: Text(S.current.rate_app_store),
-                  trailing: const Icon(Icons.star_half_rounded),
-                  onTap: () {
-                    launch(kAppStoreLink);
-                  },
-                ),
-              if (PlatformU.isAndroid)
-                ListTile(
-                  title: Text(S.current.rate_play_store),
-                  trailing: const Icon(Icons.star_half_rounded),
-                  onTap: () {
-                    launch(kGooglePlayLink);
-                  },
-                ),
               ListTile(
                 title: Text(S.current.share),
                 trailing: const Icon(Icons.ios_share),

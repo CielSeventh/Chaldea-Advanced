@@ -929,7 +929,7 @@ Future<void> showDesktopUpgradeDialog(BuildContext context, AppUpdateDetail deta
       return PopScope(
         canPop: false,
         child: AlertDialog(
-          title: Text('Upgrade v${detail.release.version?.versionString}'),
+          title: Text('Upgrade v${detail.release.version.versionString}'),
           content: ValueListenableBuilder<DesktopUpgradeState>(
             valueListenable: state,
             builder: (context, value, _) => _buildUpgradeDialogContent(context, value),

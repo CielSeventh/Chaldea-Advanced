@@ -13,6 +13,7 @@ import 'package:chaldea/packages/language.dart';
 import 'package:chaldea/packages/logger.dart';
 import 'package:chaldea/packages/platform/platform.dart';
 import 'package:chaldea/packages/split_route/split_route.dart';
+import 'package:chaldea/utils/constants.dart';
 import 'package:chaldea/utils/extension.dart';
 import 'package:chaldea/utils/notification.dart';
 import 'package:chaldea/widgets/custom_dialogs.dart';
@@ -379,7 +380,7 @@ class _DisplaySettingPageState extends State<DisplaySettingPage> {
                       if (result == true) {
                         EasyLoading.showSuccess(S.current.success);
                         LocalNotificationUtil.showNotification(
-                          title: 'Chaldea',
+                          title: kAppName,
                           body: 'LINK START!\n${DateTime.now().toCustomString(year: false)}',
                         );
                       } else {
@@ -396,7 +397,7 @@ class _DisplaySettingPageState extends State<DisplaySettingPage> {
                       validate: (v) => v > 0,
                       onSubmit: (v) {
                         LocalNotificationUtil.scheduleNotification(
-                          title: 'Chaldea',
+                          title: kAppName,
                           body: 'LINK START!\n${DateTime.now().toCustomString(year: false)}',
                           dateTime: DateTime.now().add(Duration(seconds: v)),
                         );

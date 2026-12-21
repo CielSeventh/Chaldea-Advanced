@@ -1,11 +1,11 @@
-package cc.narumi.chaldea
+package com.cielseventh.chaldeaadvanced
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.NonNull
 import androidx.core.content.FileProvider
-import cc.narumi.chaldea.xapk.XapkInstaller
+import com.cielseventh.chaldeaadvanced.xapk.XapkInstaller
 import io.flutter.plugins.GeneratedPluginRegistrant
 
 

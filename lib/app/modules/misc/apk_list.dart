@@ -46,7 +46,7 @@ class _ApkListPageState extends State<ApkListPage> {
     _ApkData(Region.tw, 'com.xiaomeng.fategrandorder', 1225867328, 'tw'),
     _ApkData(Region.na, 'com.aniplex.fategrandorder.en', 1183802626, 'us'),
     _ApkData(Region.kr, 'com.netmarble.fgok', 1241893973, 'kr'),
-    _ApkData(null, kPackageName, 1548713491, 'cn'),
+    _ApkData(null, 'cc.narumi.chaldea', 1548713491, 'cn'),
   ];
   static final Map<String, String> bfgoVersions = {};
 
@@ -288,7 +288,7 @@ class _ApkListPageState extends State<ApkListPage> {
             if (data.region == null)
               IconButton(
                 onPressed: () {
-                  launch('$kProjectHomepage/releases', external: true);
+                  launch('https://github.com/chaldea-center/chaldea/releases', external: true);
                 },
                 icon: const FaIcon(FontAwesomeIcons.github),
                 tooltip: 'Github',

@@ -28,6 +28,53 @@ Chaldea-Advanced는 Fate/Grand Order 플레이어를 위한 [Chaldea](https://gi
 
 Android의 GitHub·Google Play·F-Droid 빌드와 iOS 빌드에서 광고 SDK를 제거했습니다. 앱 시작 화면, 홈, 소환 시뮬레이터의 광고 표시와 광고 설정 메뉴도 제거했습니다. 웹 버전의 외부 광고 스크립트는 변경하지 않았습니다.
 
+## 다운로드
+
+[Chaldea-Advanced Releases](https://github.com/CielSeventh/Chaldea-Advanced/releases)에서 원하는 버전의 **Assets** 를 열고 운영체제에 맞는 파일을 선택하세요. 배포 파일 이름은 `Chaldea-Advanced-버전-`으로 시작합니다.
+
+| 운영체제 | 파일 이름 끝부분 | 비고 |
+| --- | --- | --- |
+| macOS | `-macos.dmg` | 임시 서명(ad-hoc)을 사용합니다. Apple Developer ID 서명과 공증이 없어 Gatekeeper가 실행을 차단할 수 있습니다. |
+| Windows x64 | `-windows.zip` | 모든 파일을 같은 폴더에 압축 해제하세요. |
+| Linux x64 | `-linux.tar.gz` | 실행 파일과 함께 제공되는 라이브러리도 필요합니다. |
+| Android | `-android.apk` | Chaldea Advanced 전용 키로 서명한 릴리스에만 포함됩니다. |
+
+### 원본 Chaldea와 함께 사용하기
+
+Android, macOS, iOS에서 원본 **Chaldea** 를 지우지 않고 **Chaldea Advanced** 를 별도 앱으로 설치할 수 있습니다. 원본의 ID는 `cc.narumi.chaldea`, Advanced의 ID는 `com.cielseventh.chaldeaadvanced`입니다.
+
+- **Android** 에서는 GitHub 릴리스의 APK를 설치하세요. F-Droid용 빌드는 ID 끝에 `.fdroid`가 붙습니다.
+- **macOS** 에서는 DMG 안의 `Chaldea Advanced.app`을 응용 프로그램 폴더에 복사하세요. 기존 `Chaldea.app`은 그대로 두세요.
+- **iOS** 는 설치 파일을 배포하지 않습니다. 실기기용으로 직접 빌드하려면 Xcode에서 앱과 위젯의 서명을 설정하고, 두 대상에 같은 App Group(`group.com.cielseventh.chaldeaadvanced.shared`)을 등록해야 합니다.
+
+두 앱의 프로필과 설정은 기기에 따로 저장됩니다. 원본이나 기존 ID를 쓰던 Advanced에서 데이터를 옮기려면 이전 앱에서 전체 백업 파일을 내보낸 뒤 새 앱에서 복원하세요. **전체 복원은 새 앱의 기존 데이터를 덮어씁니다.** 복원 결과를 확인할 때까지 이전 앱과 백업 파일을 보관하세요.
+
+## 빌드 출처 검증
+
+설치 전에 다운로드한 파일이 **이 저장소의 해당 버전** 에서 만들어졌는지 확인할 수 있습니다. 압축을 풀거나 DMG를 열기 전에 원본 파일로 검사하세요.
+
+1. [GitHub CLI](https://cli.github.com/) 최신 버전을 설치하고 `gh auth login`으로 GitHub에 로그인합니다.
+2. 파일을 받은 폴더에서 아래 두 명령을 실행합니다. 예시의 `v2.6.3`과 파일 이름을 실제 릴리스 태그와 파일 이름으로 바꾸세요. 두 번째 명령의 `refs/tags/` 뒤에도 같은 태그를 넣습니다.
+
+```sh
+gh release verify-asset v2.6.3 Chaldea-Advanced-v2.6.3-macos.dmg --repo CielSeventh/Chaldea-Advanced
+gh attestation verify Chaldea-Advanced-v2.6.3-macos.dmg --repo CielSeventh/Chaldea-Advanced --signer-workflow CielSeventh/Chaldea-Advanced/.github/workflows/deploy-github-release.yml --source-ref refs/tags/v2.6.3 --deny-self-hosted-runners
+```
+
+첫 번째 명령은 GitHub에 게시된 릴리스 파일과 일치하는지 확인합니다. 두 번째 명령은 GitHub가 제공하는 러너에서 해당 태그의 [배포 워크플로](./.github/workflows/deploy-github-release.yml)가 생성한 빌드 증명을 확인합니다. 특정 커밋까지 확인하려면 두 번째 명령 끝에 `--source-digest`와 릴리스의 **빌드 커밋** 링크에서 확인한 40자리 커밋 해시를 추가하세요.
+
+두 명령이 모두 성공해야 합니다. 실패하면 설치를 보류하고 저장소, 태그, 파일 이름을 다시 확인하세요. GitHub가 자동 생성하는 **Source code** 압축 파일과 수동 테스트 빌드에는 위 절차를 적용할 수 없습니다.
+
+파일이 손상됐는지만 확인하려면 같은 릴리스의 `SHA256SUMS`에서 파일 이름을 찾고 아래 명령의 결과와 비교하세요.
+
+| 환경 | 명령 예시 |
+| --- | --- |
+| macOS | `shasum -a 256 Chaldea-Advanced-v2.6.3-macos.dmg` |
+| Windows PowerShell | `Get-FileHash .\Chaldea-Advanced-v2.6.3-windows.zip -Algorithm SHA256` |
+| Linux | `sha256sum Chaldea-Advanced-v2.6.3-linux.tar.gz` |
+
+
+
 ## 소스에서 실행하기
 
 [개발 환경 안내](./CONTRIBUTING.md)와 [웹 보고서 빌드 안내](./web_views/README.md)에 따라 Flutter, Node.js, pnpm을 준비하세요. 새로 복제한 저장소에서는 Flutter 앱이 사용하는 보고서 HTML을 먼저 생성해야 합니다.

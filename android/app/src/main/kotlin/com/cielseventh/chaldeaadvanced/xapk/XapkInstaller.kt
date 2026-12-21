@@ -1,4 +1,4 @@
-package cc.narumi.chaldea.xapk
+package com.cielseventh.chaldeaadvanced.xapk
 
 import android.app.PendingIntent
 import android.content.ActivityNotFoundException
@@ -252,7 +252,7 @@ class XapkInstaller(private val context: Context) : EventChannel.StreamHandler {
         session: PackageInstaller.Session,
         sessionId: Int,
     ) {
-        val statusAction = "cc.narumi.chaldea.xapk.INSTALL_STATUS.$sessionId"
+        val statusAction = "${context.packageName}.xapk.INSTALL_STATUS.$sessionId"
         val done = CountDownLatch(1)
 
         val receiver = object : BroadcastReceiver() {

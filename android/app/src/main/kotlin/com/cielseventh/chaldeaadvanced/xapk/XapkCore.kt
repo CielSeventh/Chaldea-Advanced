@@ -1,4 +1,4 @@
-package cc.narumi.chaldea.xapk
+package com.cielseventh.chaldeaadvanced.xapk
 
 import org.json.JSONArray
 import org.json.JSONObject

@@ -27,7 +27,7 @@ struct Provider: AppIntentTimelineProvider {
     async -> Timeline<SimpleEntry>
   {
     let sharedDefaults = UserDefaults(
-      suiteName: "group.cc.narumi.chaldea.shared")
+      suiteName: "group.com.cielseventh.chaldeaadvanced.shared")
     let accountsData = sharedDefaults?.string(forKey: "accountsData") ?? "[]"
 
     let currentDate = Date()
@@ -272,7 +272,7 @@ struct FakerStatusWidgetEntryView: View {
 }
 
 struct FakerStatusWidget: Widget {
-  let kind: String = "FakerStatusWidget"
+  let kind: String = "com.cielseventh.chaldeaadvanced.FakerStatusWidget"
 
   var body: some WidgetConfiguration {
     AppIntentConfiguration(
@@ -280,7 +280,7 @@ struct FakerStatusWidget: Widget {
     ) { entry in
       FakerStatusWidgetEntryView(entry: entry)
     }.supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
-      .configurationDisplayName("Faker Status")
+      .configurationDisplayName("Chaldea Advanced Status")
       .description("Fake/Grand Order")
   }
 }

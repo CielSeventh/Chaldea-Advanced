@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:home_widget/home_widget.dart';
 
 import 'package:chaldea/models/models.dart';
+import 'package:chaldea/utils/constants.dart';
 
 import 'platform/platform.dart';
 
@@ -14,7 +15,7 @@ class HomeWidgetX {
   static Future<bool?> init() async {
     if (!isSupported) return null;
     if (PlatformU.isIOS) {
-      return HomeWidget.setAppGroupId('group.cc.narumi.chaldea.shared');
+      return HomeWidget.setAppGroupId('group.$kPackageName.shared');
     }
     return null;
   }
@@ -48,10 +49,8 @@ class HomeWidgetX {
   static Future<bool?> updateFakerStatus() async {
     if (!isSupported) return null;
     return HomeWidget.updateWidget(
-      name: 'FakerStatusWidget',
-      iOSName: 'FakerStatusWidget',
-      androidName: "FakerStatusWidgetReceiver",
-      // qualifiedAndroidName: 'com.narumi.chaldea.FakerStatusWidgetReceiver',
+      iOSName: '$kPackageName.FakerStatusWidget',
+      qualifiedAndroidName: '$kPackageName.FakerStatusWidgetReceiver',
     );
   }
 }

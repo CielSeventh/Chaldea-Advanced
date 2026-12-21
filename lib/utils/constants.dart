@@ -4,19 +4,20 @@ import 'package:flutter/foundation.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-const String kAppName = 'Chaldea';
-const String kPackageName = 'cc.narumi.chaldea';
-const String kPackageNameFDroid = 'cc.narumi.chaldea.fdroid';
+const String kAppName = 'Chaldea Advanced';
+const String kPackageName = 'com.cielseventh.chaldeaadvanced';
+const String kPackageNameFDroid = '$kPackageName.fdroid';
 const String kUserDataFilename = 'userdata.json';
 const String kSupportTeamEmailAddress = 'support@chaldea.center';
-const String kAppStoreLink = 'itms-apps://itunes.apple.com/app/id1548713491';
-const String kAppStoreHttpLink = 'https://itunes.apple.com/app/id1548713491';
-const String kGooglePlayLink = 'https://play.google.com/store/apps/details?id=cc.narumi.chaldea';
 const String kICPFilingNumberWeb = '浙ICP备2026091702号-1';
 const String kICPFilingNumberApp = '浙ICP备2026091702号-3A';
-const int kCopyrightYear = 2025;
+const String kAppLegalese =
+    'Based on Chaldea\n'
+    'Copyright © 2025 cc.narumi.\n\n'
+    'Modifications © 2026 CielSeventh.\n'
+    'Licensed under GNU AGPL-3.0.';
 
-const String kProjectHomepage = 'https://github.com/chaldea-center/chaldea';
+const String kProjectHomepage = 'https://github.com/CielSeventh/Chaldea-Advanced';
 const String kProjectDocRoot = 'https://docs.chaldea.center';
 const String kStaticHostRoot = 'https://static.chaldea.center';
 

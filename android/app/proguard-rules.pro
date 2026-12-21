@@ -28,6 +28,6 @@
 
 ## Glance widget callbacks
 # Glance instantiates this callback through reflection.
--keepclassmembers class cc.narumi.chaldea.RefreshAction {
+-keepclassmembers class com.cielseventh.chaldeaadvanced.RefreshAction {
   public <init>();
 }

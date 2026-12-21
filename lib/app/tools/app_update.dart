@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:chaldea/app/api/chaldea.dart';
@@ -73,36 +71,6 @@ class AppUpdater {
     }
   }
 
-  static Future<void> checkAppStoreUpdate() async {
-    // use https and set UA, or the fetched info may be outdated
-    // this http request always return iOS version result
-    try {
-      final response = await Dio().get(
-        'https://itunes.apple.com/lookup?bundleId=$kPackageName',
-        options: Options(
-          responseType: ResponseType.plain,
-          headers: {
-            'User-Agent':
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
-                " AppleWebKit/537.36 (KHTML, like Gecko)"
-                " Chrome/88.0.4324.146"
-                " Safari/537.36 Edg/88.0.705.62",
-          },
-        ),
-      );
-      // print(response.data);
-      final jsonData = jsonDecode(response.data.toString().trim());
-      // logger.d(jsonData);
-      final result = jsonData['results'][0];
-      AppVersion? version = AppVersion.tryParse(result['version'] ?? '');
-      if (version != null && version > AppInfo.version) {
-        db.runtimeData.upgradableVersion = version;
-      }
-    } catch (e, s) {
-      logger.e('failed to check AppStore update', e, s);
-    }
-  }
-
   static Future showUpdateAlert(AppUpdateDetail detail) async {
     // silent manifest-declaration probe: gates the
     // in-app Install button; never shows a dialog by itself
@@ -112,7 +80,7 @@ class AppUpdater {
       useRootNavigator: false,
       builder: (context) {
         return AlertDialog(
-          title: Text('v${detail.release.version?.versionString}'),
+          title: Text('v${detail.release.version.versionString}'),
           content: Text(detail.release.body),
           scrollable: true,
           actions: [
@@ -132,13 +100,6 @@ class AppUpdater {
               },
               child: Text(S.current.update),
             ),
-            if (PlatformU.isAndroid)
-              TextButton(
-                onPressed: () {
-                  launch(kGooglePlayLink);
-                },
-                child: const Text('Google Play'),
-              ),
             if (canInstall)
               TextButton(
                 onPressed: () {
@@ -165,13 +126,9 @@ class AppUpdater {
     return _checkCmpl?.future;
   }
 
-  /// Store/mobile platforms only — desktop upgrades are handled end-to-end
-  /// by [DesktopUpgrader].
   static Future<void> installUpdate(AppUpdateDetail detail) async {
     await Future.delayed(const Duration(milliseconds: 500));
-    if (PlatformU.isApple) {
-      launch(kAppStoreLink);
-    } else if (PlatformU.isAndroid && await ApkInstaller.isSupported()) {
+    if (PlatformU.isAndroid && await ApkInstaller.isSupported()) {
       final context = kAppKey.currentContext;
       if (context != null && context.mounted) {
         var filename = detail.installer.name;
@@ -184,28 +141,31 @@ class AppUpdater {
   }
 
   static Future<AppUpdateDetail?> latestAppRelease() async {
-    String? os;
+    final String suffix;
     if (PlatformU.isAndroid) {
-      // Google Play limited the REQUEST_INSTALL_PACKAGES permission.
-      os = 'android';
+      suffix = 'android.apk';
     } else if (PlatformU.isWindows) {
-      os = 'windows';
+      suffix = 'windows.zip';
     } else if (PlatformU.isLinux) {
-      os = 'linux';
-    } else if (kDebugMode) {
-      os = 'windows';
+      suffix = 'linux.tar.gz';
+    } else {
+      return null;
     }
-    if (os == null) return null;
-    final release = await _githubLatestRelease('chaldea-center', 'chaldea');
-    final installer = release?.assets.firstWhereOrNull((e) => e.name.contains(os!) && !e.name.contains('sha1'));
-    if (release == null || installer == null) return null;
-    if (release.version != null && release.version! <= AppInfo.version) {
-      final allowSameVersion = debugSameVersionUpgrade && release.version == AppInfo.version;
+    final url = ChaldeaWorkerApi.githubReleaseUrl(
+      'CielSeventh',
+      'Chaldea-Advanced',
+      proxy: db.settings.network.proxy.worker,
+    );
+    final response = await DioE().get(url);
+    final detail = AppUpdateDetail.fromGitHub(response.data, suffix);
+    if (detail == null) return null;
+    final version = detail.release.version;
+    if (version <= AppInfo.version) {
+      final allowSameVersion = debugSameVersionUpgrade && version == AppInfo.version;
       if (!allowSameVersion) return null;
     }
-    AppUpdateDetail? _latest = AppUpdateDetail(release: release, installer: installer);
-    db.runtimeData.releaseDetail = _latest;
-    return _latest;
+    db.runtimeData.releaseDetail = detail;
+    return detail;
   }
 }
 
@@ -214,43 +174,37 @@ class AppUpdateDetail {
   final _Asset installer;
 
   AppUpdateDetail({required this.release, required this.installer});
-}
 
-Future<_Release?> _githubLatestRelease(String org, String repo) async {
-  final dio = DioE();
-  final url = ChaldeaWorkerApi.githubReleaseUrl(org, repo, proxy: db.settings.network.proxy.worker);
-  final resp = await dio.get(url);
-  return _Release.fromJson(resp.data);
+  static AppUpdateDetail? fromGitHub(Map data, String suffix) {
+    if (data['prerelease'] != false) return null;
+    final tag = data['tag_name'] as String;
+    final version = AppVersion.tryParse(tag);
+    if (version == null || tag != 'v${version.versionString}') return null;
+
+    final filename = 'Chaldea-Advanced-$tag-$suffix';
+    final url = '$kProjectHomepage/releases/download/$tag/$filename';
+    for (final asset in data['assets'] as List) {
+      if (asset['name'] == filename && asset['browser_download_url'] == url) {
+        return AppUpdateDetail(
+          release: _Release(
+            version: version,
+            publishedAt: DateTime.parse(data['published_at']),
+            body: (data['body'] as String).replaceAll('\r\n', '\n'),
+          ),
+          installer: _Asset.fromJson(asset),
+        );
+      }
+    }
+    return null;
+  }
 }
 
 class _Release {
-  final String name;
+  final AppVersion version;
   final DateTime publishedAt;
   final String body;
-  final bool prerelease;
-  final List<_Asset> assets;
-  final AppVersion? version;
-  _Release({
-    required this.name,
-    required this.publishedAt,
-    required this.body,
-    required this.prerelease,
-    required this.assets,
-  }) : version = AppVersion.tryParse(name) {
-    for (var asset in assets) {
-      asset.release = this;
-    }
-  }
 
-  factory _Release.fromJson(Map data) {
-    return _Release(
-      name: data['name'],
-      publishedAt: DateTime.parse(data['published_at']),
-      body: (data['body'] as String).replaceAll('\r\n', '\n'),
-      prerelease: data['prerelease'],
-      assets: (data['assets'] as List).map((e) => _Asset.fromJson(e)).toList(),
-    );
-  }
+  _Release({required this.version, required this.publishedAt, required this.body});
 }
 
 class _Asset {
@@ -259,7 +213,6 @@ class _Asset {
   final String digest; // sha256:xxx
   final String browserDownloadUrl;
 
-  late final _Release release;
   _Asset({required this.name, required this.size, required this.digest, required this.browserDownloadUrl});
 
   String get downloadUrl => urls.first;

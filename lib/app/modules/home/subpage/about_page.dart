@@ -68,7 +68,7 @@ class _AboutPageState extends State<AboutPage> {
               name: AppInfo.appName,
               version: AppInfo.fullVersion2,
               icon: SizedBox(height: 120, child: Image.asset('res/img/launcher_icon/app_icon_logo.png', height: 120)),
-              legalese: 'Copyright © $kCopyrightYear cc.narumi.\nAll rights reserved.',
+              legalese: kAppLegalese,
               debugInfo:
                   'UUID\n${AppInfo.storedUuid}\n'
                   'Size: ${size.width.toInt()}×${size.height.toInt()} [×$devicePixelRatio]',
@@ -135,11 +135,11 @@ class _AboutPageState extends State<AboutPage> {
               ListTile(
                 title: Text(S.current.change_log),
                 onTap: () {
-                  launch(ChaldeaUrl.doc('install#releases'));
+                  launch('$kProjectHomepage/releases');
                 },
               ),
               kIndentDivider,
-              if (!kIsWeb && !AppInfo.isMacStoreApp && (!PlatformU.isIOS || db.runtimeData.upgradableVersion != null))
+              if (!kIsWeb && !PlatformU.isIOS)
                 ListTile(
                   title: Text(S.current.check_update),
                   trailing: db.runtimeData.upgradableVersion != null
@@ -149,11 +149,8 @@ class _AboutPageState extends State<AboutPage> {
                         )
                       : null,
                   onTap: () async {
-                    if (PlatformU.isApple) {
-                      launch(kAppStoreLink);
-                      return;
-                    } else if (AppInfo.isFDroid) {
-                      launch('https://f-droid.org/packages/$kPackageNameFDroid');
+                    if (PlatformU.isApple || AppInfo.isFDroid) {
+                      launch('$kProjectHomepage/releases');
                       return;
                     }
                     AppUpdateDetail? detail = db.runtimeData.releaseDetail;
@@ -175,7 +172,7 @@ class _AboutPageState extends State<AboutPage> {
                     }
                   },
                 ),
-              if (!kIsWeb && !PlatformU.isIOS && !AppInfo.isMacStoreApp && !AppInfo.isFDroid)
+              if (!kIsWeb && !PlatformU.isApple && !AppInfo.isFDroid)
                 SwitchListTile.adaptive(
                   value: db.settings.network.autoUpdateApp,
                   title: Text(S.current.auto_update),
@@ -260,7 +257,7 @@ class _AboutPageState extends State<AboutPage> {
                         applicationName: AppInfo.appName,
                         applicationVersion: AppInfo.fullVersion2,
                         applicationIcon: Image.asset('res/img/launcher_icon/app_icon_logo.png', height: 120),
-                        applicationLegalese: 'Copyright © $kCopyrightYear cc.narumi.\nAll rights reserved.',
+                        applicationLegalese: kAppLegalese,
                       ),
                     ),
                   );

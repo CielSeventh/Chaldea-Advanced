@@ -1,4 +1,4 @@
-package cc.narumi.chaldea.xapk
+package com.cielseventh.chaldeaadvanced.xapk
 
 import android.content.pm.PackageManager
 import android.graphics.Bitmap

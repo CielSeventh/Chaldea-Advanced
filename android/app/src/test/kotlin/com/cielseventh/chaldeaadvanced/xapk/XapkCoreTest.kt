@@ -1,4 +1,4 @@
-package cc.narumi.chaldea.xapk
+package com.cielseventh.chaldeaadvanced.xapk
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

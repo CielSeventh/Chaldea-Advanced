@@ -92,9 +92,9 @@ class PathManager {
       _persistentPath = _appPath = (await getApplicationDocumentsDirectory()).path;
       // _tempPath = (await getTemporaryDirectory())?.path;
     } else if (PlatformU.isMacOS) {
-      // /Users/<user>/Library/Containers/cc.narumi.chaldea/Data/Documents
+      // /Users/<user>/Library/Containers/com.cielseventh.chaldeaadvanced/Data/Documents
       _persistentPath = _appPath = (await getApplicationDocumentsDirectory()).path;
-      // /Users/<user>/Library/Containers/cc.narumi.chaldea/Data/Library/Caches
+      // /Users/<user>/Library/Containers/com.cielseventh.chaldeaadvanced/Data/Library/Caches
       // _tempPath = (await getTemporaryDirectory())?.path;
     } else if (PlatformU.isWindows) {
       // _tempPath = (await getTemporaryDirectory())?.path;

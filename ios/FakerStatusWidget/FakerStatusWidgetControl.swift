@@ -10,7 +10,7 @@ import SwiftUI
 import WidgetKit
 
 struct FakerStatusWidgetControl: ControlWidget {
-    static let kind: String = "cc.narumi.chaldea.FakerStatusWidget"
+    static let kind: String = "com.cielseventh.chaldeaadvanced.FakerStatusWidgetControl"
 
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(

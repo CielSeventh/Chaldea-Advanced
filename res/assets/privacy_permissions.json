@@ -54,7 +54,7 @@
           "value": "We read the images you select to extract and import data."
         }
       ],
-      "application_id": "cc.narumi.chaldea",
+      "application_id": "com.cielseventh.chaldeaadvanced",
       "version_name": "2.6.3",
       "build_number": "993",
       "checks": {
@@ -84,26 +84,20 @@
         },
         {
           "kind": "entitlement",
-          "name": "com.apple.security.get-task-allow",
-          "value": true
-        },
-        {
-          "kind": "entitlement",
           "name": "com.apple.security.network.client",
           "value": true
         }
       ],
-      "application_id": "cc.narumi.chaldea",
-      "version_name": "2.6.2",
-      "build_number": "992",
+      "application_id": "com.cielseventh.chaldeaadvanced",
+      "version_name": "2.6.3",
+      "build_number": "993",
       "checks": {
         "info_plist": "inspected",
         "signed_entitlements": "inspected",
         "distribution_signature": "unverified"
       },
       "limitations": [
-        "distribution_signature_not_verified",
-        "development_debugging_entitlement"
+        "distribution_signature_not_verified"
       ]
     },
     {

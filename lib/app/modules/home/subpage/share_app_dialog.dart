@@ -7,7 +7,7 @@ import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/packages/logger.dart';
 import 'package:chaldea/packages/platform/platform.dart';
 import 'package:chaldea/packages/sharex.dart';
-import 'package:chaldea/utils/url.dart';
+import 'package:chaldea/utils/constants.dart';
 import 'package:chaldea/widgets/custom_dialogs.dart';
 
 class ShareAppDialog extends StatefulWidget {
@@ -23,7 +23,7 @@ class _ShareAppDialogState extends State<ShareAppDialog> {
   @override
   void initState() {
     super.initState();
-    String msg = S.current.chaldea_share_msg(ChaldeaUrl.docHome);
+    final msg = S.current.chaldea_share_msg(kProjectHomepage).replaceFirst('Chaldea', kAppName);
     _controller = TextEditingController(text: msg);
   }
 
