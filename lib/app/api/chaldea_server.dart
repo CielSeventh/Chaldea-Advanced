@@ -96,7 +96,7 @@ class ChaldeaServerApi {
         baseUrl: kDebugMode && 1 > 2 ? 'http://localhost:8000' : HostsX.apiHost,
         headers: {
           'x-chaldea-ver': AppInfo.versionString,
-          'x-chaldea-build': AppInfo.buildNumber,
+          'x-chaldea-build': AppInfo.upstreamBuildNumber,
           'x-chaldea-uuid': AppInfo.uuid,
           'x-chaldea-lang': Language.current.code,
           'x-chaldea-platform': PlatformU.operatingSystem,

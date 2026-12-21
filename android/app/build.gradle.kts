@@ -9,6 +9,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val advancedBuild = rootProject.file("../advanced_build.txt").readText().trim()
+val advancedBuildNumber = Regex("""ADVANCED_BUILD_NUMBER\s*=\s*([1-9][0-9]*)""")
+    .matchEntire(advancedBuild)?.groupValues?.get(1)?.toInt()
+    ?: error("Invalid ADVANCED_BUILD_NUMBER in advanced_build.txt")
+
 val keystorePropertiesFile: File = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
@@ -55,9 +60,7 @@ android {
         applicationId = "com.cielseventh.chaldeaadvanced"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
-        // Split APK builds add an ABI offset to the pubspec version code.
-        // Pass -P force-version-code-ignoring-abi=true to retain the exact value.
-        versionCode = flutter.versionCode
+        versionCode = advancedBuildNumber
         versionName = flutter.versionName
         multiDexEnabled = true
 

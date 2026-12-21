@@ -1,3 +1,5 @@
+#include "../../../advanced_build.txt"
+
 // Application-level settings for the Chaldea target.
 //
 // This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the

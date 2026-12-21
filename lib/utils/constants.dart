@@ -12,7 +12,6 @@ const String kSupportTeamEmailAddress = 'support@chaldea.center';
 const String kICPFilingNumberWeb = '浙ICP备2026091702号-1';
 const String kICPFilingNumberApp = '浙ICP备2026091702号-3A';
 const String kAppLegalese =
-    'Based on Chaldea\n'
     'Copyright © 2025 cc.narumi.\n\n'
     'Modifications © 2026 CielSeventh.\n'
     'Licensed under GNU AGPL-3.0.';

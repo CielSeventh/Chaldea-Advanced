@@ -215,7 +215,8 @@ class CacheTests(unittest.TestCase):
     def repo(self, folder):
         repo = Path(folder) / "repo"
         repo.mkdir()
-        (repo / "pubspec.yaml").write_text("name: fixture\nversion: 1.2.3+42\n")
+        (repo / "pubspec.yaml").write_text("name: fixture\nversion: 1.2.3+993\n")
+        (repo / "advanced_build.txt").write_text("ADVANCED_BUILD_NUMBER = 42\n")
         return repo
 
     def seed(self, repo, flavor="github", version=("1.2.3", "42")):

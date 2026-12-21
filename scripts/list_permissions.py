@@ -17,7 +17,7 @@ Run from the repository root; --repo selects another checkout. Examples:
   python3 scripts/list_permissions.py --from-report /path/to/permissions.json
 
 Default mode reads fingerprint-verified artifacts indexed under
-.build/permission-artifacts/, matching the pubspec version, platform and flavor.
+.build/permission-artifacts/, matching the upstream version, Advanced build, platform and flavor.
 Source changes without a version change require --build to refresh that cache.
 Android flavors: github, play, fdroid. Build targets: android, ios, macos, web;
 actual build availability depends on the host and installed Flutter/native tools.
@@ -54,6 +54,8 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
+
+from check_release_tag import package_version
 
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
@@ -308,7 +310,7 @@ def snapshot(repo: Path, destination: Path, *, android_signing: bool = False,
         shutil.copy2(source, target, follow_symlinks=False)
         hashes[relative] = digest(source)
     # Some generated build inputs are intentionally ignored by Git.
-    for relative in (Path("lib/generated/git.g.dart"), Path("lib/generated/git_info.dart"),
+    for relative in (Path("advanced_build.txt"), Path("lib/generated/git.g.dart"), Path("lib/generated/git_info.dart"),
                      Path("android/local.properties"), Path("res/assets/privacy_permissions.json"), *extra_inputs):
         source = repo / relative
         if source.is_file():
@@ -429,7 +431,7 @@ def build_artifacts(repo: Path, platform: str, flavor: str | None, run_dir: Path
     result["artifacts"] = [str(p) for pattern in patterns[platform] for p in workspace.glob(pattern)]
     result["resolved_inputs"] = {
         relative: digest(workspace / relative)
-        for relative in ("pubspec.yaml", "pubspec.lock")
+        for relative in ("pubspec.yaml", "pubspec.lock", "advanced_build.txt")
         if (workspace / relative).is_file()
     }
     result["status"] = "built" if result["artifacts"] else "unverified"
@@ -611,13 +613,10 @@ def cache_root(repo: Path) -> Path:
 
 def project_version(repo: Path) -> tuple[str, str]:
     try:
-        text = (repo / "pubspec.yaml").read_text()
-    except OSError as error:
-        raise AuditError("Cache-first mode requires a readable pubspec.yaml") from error
-    match = re.search(r"^version:\s*['\"]?([\w.-]+)\+(\d+)['\"]?\s*(?:#.*)?$", text, re.MULTILINE)
-    if not match:
-        raise AuditError("Cache-first/build mode requires version: name+build in pubspec.yaml")
-    return match.group(1), match.group(2)
+        version, build = package_version(repo)
+    except (ValueError, OSError) as error:
+        raise AuditError(str(error)) from error
+    return version, str(build)
 
 
 def record_version(record: dict) -> tuple[str | None, str | None]:
@@ -721,7 +720,7 @@ def retain_artifacts(repo: Path, records: list[dict], bundletool: Path | None, e
             if platform not in BUILD_PLATFORMS or (platform == "android" and flavor not in FLAVORS):
                 raise AuditError("Retained artifact requires an explicit supported target")
             if platform != "web" and record_version(original) != version:
-                raise AuditError("Retained artifact version does not match pubspec.yaml")
+                raise AuditError("Retained artifact does not match the upstream version and Advanced build")
             source = Path(original["artifact"])
             fingerprint = "sha256" if original.get("sha256") else "sha256_tree"
             if artifact_fingerprint(source).get(fingerprint) != original.get(fingerprint):

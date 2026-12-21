@@ -221,9 +221,14 @@ class AppInfo {
     deviceParams.remove('androidId');
   }
 
-  static void initiateForTest() {
+  static void initiateForTest({String version = '9.9.9', String buildNumber = '9999'}) {
     _uuid = '00000000-0000-0000-0000-000000000000';
-    _packageInfo = PackageInfo(appName: kAppName, packageName: kPackageName, version: '9.9.9', buildNumber: '9999');
+    _packageInfo = PackageInfo(
+      appName: kAppName,
+      packageName: kPackageName,
+      version: version,
+      buildNumber: buildNumber,
+    );
   }
 
   static Future<void> resolve(String appPath) async {
@@ -260,7 +265,15 @@ class AppInfo {
     }
   }
 
-  static AppVersion get version => AppVersion.tryParse(fullVersion)!;
+  // Flutter reads this from pubspec.yaml. PackageInfo reports the native Advanced build.
+  static const int upstreamBuildNumber = int.fromEnvironment('FLUTTER_BUILD_NUMBER');
+
+  static AppVersion get version =>
+      AppVersion.tryParse(versionString, upstreamBuildNumber) ?? const AppVersion(0, 0, 0, upstreamBuildNumber);
+
+  static AdvancedVersion get advancedVersion => AdvancedVersion(version, buildNumber);
+
+  static String get legalese => 'Based on Chaldea $versionString ($upstreamBuildNumber)\n$kAppLegalese';
 
   static const String commitHash = kCommitHash;
 
@@ -279,22 +292,9 @@ class AppInfo {
 
   static int? get androidSdk => _androidInfo?.version.sdkInt;
 
-  /// e.g. "1.2.3+4"
-  static String get fullVersion {
-    String s = '';
-    s += versionString;
-    if (buildNumber > 0) s += '+$buildNumber';
-    return s;
-  }
+  static String get fullVersion => '$versionString-${advancedVersion.buildLabel}';
 
-  /// e.g. "1.2.3 (4)"
-  static String get fullVersion2 {
-    StringBuffer buffer = StringBuffer(versionString);
-    if (buildNumber > 0) {
-      buffer.write(' ($buildNumber)');
-    }
-    return buffer.toString();
-  }
+  static String get fullVersion2 => advancedVersion.versionString;
 
   static String get uuid => _uuid ?? '----';
 

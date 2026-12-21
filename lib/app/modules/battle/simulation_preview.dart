@@ -241,7 +241,7 @@ class _SimulationPreviewState extends State<SimulationPreview> {
             questInfo = BattleQuestInfo.quest(_questPhase!, region: questRegion);
           }
           final shareUri = BattleShareData(
-            appBuild: AppInfo.buildNumber,
+            appBuild: AppInfo.upstreamBuildNumber,
             quest: questInfo,
             options: options.toShareData(),
             formation: settings.curTeam.formation,
@@ -1022,8 +1022,8 @@ class _SimulationPreviewState extends State<SimulationPreview> {
     if (data == null) return;
 
     final minBuild = data.minBuild;
-    if (minBuild != null && minBuild > AppInfo.buildNumber) {
-      EasyLoading.showError(S.current.error_required_app_version('Build $minBuild', AppInfo.buildNumber));
+    if (minBuild != null && minBuild > AppInfo.upstreamBuildNumber) {
+      EasyLoading.showError(S.current.error_required_app_version('Build $minBuild', AppInfo.upstreamBuildNumber));
       return;
     }
     restoreFormation(data);

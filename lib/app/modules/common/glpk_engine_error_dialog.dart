@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/packages/js_engine/js_engine.dart';
 import 'package:chaldea/packages/platform/platform.dart';
+import 'package:chaldea/utils/constants.dart';
 import 'package:chaldea/utils/url.dart';
 import 'package:chaldea/widgets/custom_dialogs.dart';
 
@@ -24,8 +25,8 @@ abstract final class GlpkEngineErrorDialog {
       actions: [
         if (windowsDllError)
           TextButton(
-            onPressed: () => launch(ChaldeaUrl.doc('install#releases')),
-            child: Text('${S.current.redownload} Chaldea (Windows ZIP)'),
+            onPressed: () => launch('$kProjectHomepage/releases'),
+            child: Text('${S.current.redownload} $kAppName (Windows ZIP)'),
           ),
       ],
       showCancel: false,

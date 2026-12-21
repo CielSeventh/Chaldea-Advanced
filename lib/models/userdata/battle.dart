@@ -195,7 +195,7 @@ class BattleShareData {
     return _$BattleShareDataToJson(
       BattleShareData(
         minBuild: kMinBuild,
-        appBuild: appBuild ?? AppInfo.buildNumber,
+        appBuild: appBuild ?? AppInfo.upstreamBuildNumber,
         quest: quest,
         options: options,
         formation: formation,

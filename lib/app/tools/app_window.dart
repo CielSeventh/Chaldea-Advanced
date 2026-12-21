@@ -157,7 +157,7 @@ class AppWindowUtil {
         menu.addItem(item);
       }
 
-      addMenuItem('$kAppName v${AppInfo.versionString}', enabled: false);
+      addMenuItem('$kAppName v${AppInfo.fullVersion2}', enabled: false);
       menu.addSeparator();
       addMenuItem(S.current.show, onClick: showWindow);
       menu.addSeparator();

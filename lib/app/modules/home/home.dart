@@ -107,7 +107,7 @@ class _HomePageState extends State<HomePage> with AfterLayoutMixin {
                 content: Text(
                   [
                     "${S.current.forced_update}: ${appVerConstraints.toFriendlyString()}",
-                    "${S.current.current_version}: ${AppInfo.versionString} (${AppInfo.commitDate})",
+                    "${S.current.current_version}: ${AppInfo.fullVersion2} (${AppInfo.commitDate})",
                     if (kIsWeb) "web: ${S.current.refresh}",
                   ].join('\n'),
                   // textAlign: TextAlign.center,
@@ -122,7 +122,7 @@ class _HomePageState extends State<HomePage> with AfterLayoutMixin {
                 actions: [
                   TextButton(
                     onPressed: () {
-                      launch(ChaldeaUrl.doc("/install"));
+                      launch('$kProjectHomepage/releases');
                     },
                     child: Text(S.current.details),
                   ),

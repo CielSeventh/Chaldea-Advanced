@@ -20,6 +20,9 @@ import 'package:chaldea/widgets/widgets.dart';
 class AppUpdater {
   const AppUpdater._();
 
+  static bool get supported =>
+      !kIsWeb && (DesktopUpgrader.supported || PlatformU.isMacOS || (PlatformU.isAndroid && !AppInfo.isFDroid));
+
   /// Name of the marker file in the executable folder that toggles the
   /// debug same-version upgrade.
   static const debugUpgradeMarkerFile = 'debug.same_version_upgrade';
@@ -49,13 +52,13 @@ class AppUpdater {
   static Completer<AppUpdateDetail?>? _checkCmpl;
 
   static Future<void> backgroundUpdate() async {
-    if (network.unavailable) return;
+    if (!supported || network.unavailable) return;
     final detail = await check();
     if (detail == null) return;
     if (DateTime.now().difference(detail.release.publishedAt).inHours < 2) {
       return;
     }
-    if (PlatformU.isAndroid) {
+    if (PlatformU.isAndroid || PlatformU.isMacOS) {
       final install = await showUpdateAlert(detail);
       if (install == true && kAppKey.currentContext != null) {
         await installUpdate(detail);
@@ -92,7 +95,10 @@ class AppUpdater {
             ),
             TextButton(
               onPressed: () {
-                if (PlatformU.isAndroid) {
+                if (PlatformU.isMacOS) {
+                  Navigator.pop(context, false);
+                  launch('$kProjectHomepage/releases/tag/${detail.release.version.tag}', external: true);
+                } else if (PlatformU.isAndroid) {
                   launch(detail.installer.downloadUrl);
                 } else {
                   Navigator.pop(context, true);
@@ -144,6 +150,8 @@ class AppUpdater {
     final String suffix;
     if (PlatformU.isAndroid) {
       suffix = 'android.apk';
+    } else if (PlatformU.isMacOS) {
+      suffix = 'macos.dmg';
     } else if (PlatformU.isWindows) {
       suffix = 'windows.zip';
     } else if (PlatformU.isLinux) {
@@ -159,10 +167,8 @@ class AppUpdater {
     final response = await DioE().get(url);
     final detail = AppUpdateDetail.fromGitHub(response.data, suffix);
     if (detail == null) return null;
-    final version = detail.release.version;
-    if (version <= AppInfo.version) {
-      final allowSameVersion = debugSameVersionUpgrade && version == AppInfo.version;
-      if (!allowSameVersion) return null;
+    if (!detail.release.version.canUpgradeFrom(AppInfo.advancedVersion, allowSameVersion: debugSameVersionUpgrade)) {
+      return null;
     }
     db.runtimeData.releaseDetail = detail;
     return detail;
@@ -176,10 +182,11 @@ class AppUpdateDetail {
   AppUpdateDetail({required this.release, required this.installer});
 
   static AppUpdateDetail? fromGitHub(Map data, String suffix) {
-    if (data['prerelease'] != false) return null;
-    final tag = data['tag_name'] as String;
-    final version = AppVersion.tryParse(tag);
-    if (version == null || tag != 'v${version.versionString}') return null;
+    if (data['prerelease'] != false || data['draft'] == true) return null;
+    final tag = data['tag_name'];
+    if (tag is! String) return null;
+    final version = AdvancedVersion.tryParseTag(tag);
+    if (version == null) return null;
 
     final filename = 'Chaldea-Advanced-$tag-$suffix';
     final url = '$kProjectHomepage/releases/download/$tag/$filename';
@@ -200,7 +207,7 @@ class AppUpdateDetail {
 }
 
 class _Release {
-  final AppVersion version;
+  final AdvancedVersion version;
   final DateTime publishedAt;
   final String body;
 

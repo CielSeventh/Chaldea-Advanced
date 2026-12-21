@@ -88,6 +88,34 @@ class AppVersion implements Comparable<AppVersion> {
   int get hashCode => toString().hashCode;
 }
 
+class AdvancedVersion {
+  final AppVersion upstream;
+  final int build;
+
+  const AdvancedVersion(this.upstream, this.build);
+
+  String get buildLabel => build.toString().padLeft(3, '0');
+  String get versionString => '${upstream.versionString} ($buildLabel)';
+  String get tag => 'v${upstream.versionString}-$buildLabel';
+
+  static AdvancedVersion? tryParseTag(String tag) {
+    final parts = tag.split('-');
+    if (parts.length != 2) return null;
+    final upstream = AppVersion.tryParse(parts.first);
+    final build = int.tryParse(parts.last);
+    if (upstream == null || build == null || build < 1) return null;
+    final version = AdvancedVersion(upstream, build);
+    if (version.tag != tag) return null;
+    return version;
+  }
+
+  bool canUpgradeFrom(AdvancedVersion current, {bool allowSameVersion = false}) {
+    if (upstream < current.upstream) return false;
+    if (build > current.build) return true;
+    return allowSameVersion && build == current.build && upstream == current.upstream;
+  }
+}
+
 @JsonSerializable()
 class VersionConstraints {
   int? maxTimestamp; // fail if t<=maxT

@@ -68,7 +68,7 @@ class _AboutPageState extends State<AboutPage> {
               name: AppInfo.appName,
               version: AppInfo.fullVersion2,
               icon: SizedBox(height: 120, child: Image.asset('res/img/launcher_icon/app_icon_logo.png', height: 120)),
-              legalese: kAppLegalese,
+              legalese: AppInfo.legalese,
               debugInfo:
                   'UUID\n${AppInfo.storedUuid}\n'
                   'Size: ${size.width.toInt()}×${size.height.toInt()} [×$devicePixelRatio]',
@@ -149,7 +149,7 @@ class _AboutPageState extends State<AboutPage> {
                         )
                       : null,
                   onTap: () async {
-                    if (PlatformU.isApple || AppInfo.isFDroid) {
+                    if (AppInfo.isFDroid) {
                       launch('$kProjectHomepage/releases');
                       return;
                     }
@@ -172,7 +172,7 @@ class _AboutPageState extends State<AboutPage> {
                     }
                   },
                 ),
-              if (!kIsWeb && !PlatformU.isApple && !AppInfo.isFDroid)
+              if (AppUpdater.supported)
                 SwitchListTile.adaptive(
                   value: db.settings.network.autoUpdateApp,
                   title: Text(S.current.auto_update),
@@ -257,7 +257,7 @@ class _AboutPageState extends State<AboutPage> {
                         applicationName: AppInfo.appName,
                         applicationVersion: AppInfo.fullVersion2,
                         applicationIcon: Image.asset('res/img/launcher_icon/app_icon_logo.png', height: 120),
-                        applicationLegalese: kAppLegalese,
+                        applicationLegalese: AppInfo.legalese,
                       ),
                     ),
                   );

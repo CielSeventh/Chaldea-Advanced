@@ -47,6 +47,8 @@ function(APPLY_STANDARD_SETTINGS TARGET)
 endfunction()
 
 # Flutter library and tool build rules.
+include("${CMAKE_CURRENT_SOURCE_DIR}/../scripts/advanced_build.cmake")
+list(APPEND FLUTTER_TOOL_ENVIRONMENT "BUILD_NUMBER=${ADVANCED_BUILD_NUMBER}")
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
 

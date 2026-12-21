@@ -56,7 +56,7 @@
       ],
       "application_id": "com.cielseventh.chaldeaadvanced",
       "version_name": "2.6.3",
-      "build_number": "993",
+      "build_number": "1",
       "checks": {
         "info_plist": "inspected",
         "signed_entitlements": "unverified",
@@ -90,7 +90,7 @@
       ],
       "application_id": "com.cielseventh.chaldeaadvanced",
       "version_name": "2.6.3",
-      "build_number": "993",
+      "build_number": "1",
       "checks": {
         "info_plist": "inspected",
         "signed_entitlements": "inspected",

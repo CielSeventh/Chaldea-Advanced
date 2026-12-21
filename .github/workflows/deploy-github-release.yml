@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-[0-9][0-9][0-9]+'
   workflow_dispatch:
 
 permissions:
@@ -18,17 +18,27 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      version_name: ${{ steps.version.outputs.version_name }}
+      build_number: ${{ steps.version.outputs.build_number }}
     steps:
-      - name: Select package version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read published release tags
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' > "$RUNNER_TEMP/releases.txt"
+      - name: Validate upstream version and Advanced build
         id: version
         run: |
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            if [[ ! "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::Expected a version tag such as v2.6.3"
-              exit 1
-            fi
+            python3 scripts/check_release_tag.py "$GITHUB_REF_NAME" < "$RUNNER_TEMP/releases.txt" >> "$GITHUB_OUTPUT"
             echo "version=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           else
+            python3 scripts/check_release_tag.py >> "$GITHUB_OUTPUT"
             echo "version=preview-${GITHUB_SHA:0:12}" >> "$GITHUB_OUTPUT"
           fi
 
@@ -54,6 +64,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       PACKAGE: Chaldea-Advanced-${{ needs.validate.outputs.version }}-${{ matrix.platform }}.${{ matrix.extension }}
+      VERSION_NAME: ${{ needs.validate.outputs.version_name }}
+      ADVANCED_BUILD_NUMBER: ${{ needs.validate.outputs.build_number }}
     steps:
       - name: Support long dependency paths on Windows
         if: matrix.platform == 'windows'
@@ -91,6 +103,8 @@ jobs:
           flutter build windows --release --no-pub
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $bundle = "build/windows/x64/runner/Release"
+          $actual = (Get-Item "$bundle/chaldea.exe").VersionInfo.ProductVersion
+          if ($actual -ne "$env:VERSION_NAME+$env:ADVANCED_BUILD_NUMBER") { throw "Unexpected Windows version $actual" }
           foreach ($file in "chaldea.exe", "quickjs_c_bridge.dll", "data/flutter_assets/res/web/chaldea-report.html") {
             if (!(Test-Path "$bundle/$file" -PathType Leaf)) { throw "Missing $file" }
           }
@@ -111,6 +125,8 @@ jobs:
           sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev pkg-config cmake ninja-build libblkid-dev
           flutter build linux --release --no-pub
           bundle=build/linux/x64/release/bundle
+          jq -e --arg version "$VERSION_NAME" --arg build "$ADVANCED_BUILD_NUMBER" \
+            '.version == $version and .build_number == $build' "$bundle/data/flutter_assets/version.json"
           bridge=libquickjs_c_bridge_plugin.so
           if [[ -f "$bundle/../plugins/flutter_js/bundle/lib/$bridge" ]]; then
             cp "$bundle/../plugins/flutter_js/bundle/lib/$bridge" "$bundle/lib/"
@@ -187,7 +203,8 @@ jobs:
         if: steps.keys.outputs.included == 'true'
         run: |
           test -s res/web/chaldea-report.html
-          sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;28.2.13676358'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;28.2.13676358'
           flutter config --jdk-dir "$JAVA_HOME"
           flutter pub get --enforce-lockfile
           dart scripts/gen_git_info.dart
@@ -221,10 +238,15 @@ jobs:
 
       - name: Verify Android app identities
         if: steps.keys.outputs.included == 'true'
+        env:
+          VERSION_NAME: ${{ needs.validate.outputs.version_name }}
+          ADVANCED_BUILD_NUMBER: ${{ needs.validate.outputs.build_number }}
         run: |
           check_apk() {
             "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$1" > "$RUNNER_TEMP/badging.txt"
             grep -F "package: name='$2'" "$RUNNER_TEMP/badging.txt"
+            grep -F "versionCode='$ADVANCED_BUILD_NUMBER'" "$RUNNER_TEMP/badging.txt"
+            grep -F "versionName='$VERSION_NAME'" "$RUNNER_TEMP/badging.txt"
             grep -F "application-label:'Chaldea Advanced'" "$RUNNER_TEMP/badging.txt"
           }
           check_apk "$PACKAGE" com.cielseventh.chaldeaadvanced

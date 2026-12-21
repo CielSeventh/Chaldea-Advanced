@@ -426,7 +426,7 @@ class _Database {
       // baseUrl: kDebugMode ? 'http://localhost:8183' : ,
       headers: {
         'x-chaldea-ver': AppInfo.versionString,
-        'x-chaldea-build': AppInfo.buildNumber,
+        'x-chaldea-build': AppInfo.upstreamBuildNumber,
         'x-chaldea-uuid': AppInfo.uuid,
         'x-chaldea-lang': Language.current.code,
         'x-chaldea-platform': PlatformU.operatingSystem,
@@ -443,7 +443,7 @@ class _Database {
       queryParameters: <String, String>{
         'key': AppInfo.uuid,
         'ver': AppInfo.versionString,
-        'build': AppInfo.buildNumber.toString(),
+        'build': AppInfo.upstreamBuildNumber.toString(),
         'lang': Language.current.code,
         'os': PlatformU.operatingSystem,
       },

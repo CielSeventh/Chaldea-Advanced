@@ -2,6 +2,7 @@
 set -euo pipefail
 
 output=${1:?Specify a new DMG path}
+expected=$(python3 scripts/check_release_tag.py)
 app="build/macos/Build/Products/Release/Chaldea Advanced.app"
 work=$(mktemp -d)
 mount="$work/mounted"
@@ -30,6 +31,12 @@ codesign --force --sign - --entitlements macos/Chaldea/Release.entitlements --ti
 codesign --verify --deep --strict "$app"
 test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.cielseventh.chaldeaadvanced
 test "$(plutil -extract CFBundleDisplayName raw "$app/Contents/Info.plist")" = "Chaldea Advanced"
+version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+build=$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")
+if [[ "$expected" != "$(printf 'version_name=%s\nbuild_number=%s' "$version" "$build")" ]]; then
+  echo "Unexpected macOS package version $version+$build" >&2
+  exit 1
+fi
 cmp res/web/chaldea-report.html "$app/Contents/Frameworks/App.framework/Resources/flutter_assets/res/web/chaldea-report.html"
 
 mkdir "$work/image"

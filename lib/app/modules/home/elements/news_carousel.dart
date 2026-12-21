@@ -102,7 +102,7 @@ class AppNewsCarousel extends StatefulWidget {
                   content:
                       '${S.current.dataset_version}: ${datVer["utc"]}\n'
                       '${S.current.error_required_app_version(minVer.versionString, AppInfo.versionString)}',
-                  link: ChaldeaUrl.doc('install'),
+                  link: '$kProjectHomepage/releases',
                 ),
               );
             }

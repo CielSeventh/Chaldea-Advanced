@@ -52,7 +52,7 @@ class BattleRuntime {
   BattleShareData getShareData({bool allowNotWin = false, bool isCritTeam = false, bool includeReplayData = true}) {
     assert(battleData.isBattleWin || allowNotWin);
     return BattleShareData(
-      appBuild: AppInfo.buildNumber,
+      appBuild: AppInfo.upstreamBuildNumber,
       quest: BattleQuestInfo.quest(originalQuest),
       formation: originalOptions.formation.toFormationData(),
       delegate: includeReplayData ? battleData.replayDataRecord.copy() : null,

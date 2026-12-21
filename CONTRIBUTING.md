@@ -13,12 +13,14 @@ Before running or building Flutter on a fresh checkout, set up the [Web views to
 ### GitHub Releases 운영
 
 - **Actions → Release → Run workflow** 는 선택한 커밋에서 테스트와 데스크톱 3종 패키징만 수행합니다. 결과는 7일 동안 해당 실행의 Artifacts에서 받을 수 있습니다. 수동 실행은 Android 서명 키에 접근하거나 릴리스를 만들지 않습니다.
-- **정식 빌드** 는 `v2.6.3`처럼 `v숫자.숫자.숫자` 형식의 새 태그가 원격에 생성될 때 시작합니다. 태그를 만들기 전에 대상 커밋의 `pubspec.yaml` 버전과 빌드 번호를 확인하세요. 브랜치 변경은 검사만 실행합니다. 웹 앱과 iOS는 배포 대상에서 제외하며 앱에 포함하는 보고서 HTML은 매번 새로 생성합니다.
-- **공개 전 검토** 단계에서는 Releases의 초안을 열고 태그가 가리키는 커밋과 본문에 기록된 커밋이 일치하는지 확인합니다. 빌드 로그와 첨부 파일, `SHA256SUMS`, [빌드 출처](./README.md#빌드-출처-검증)를 대조하고 각 플랫폼에서 실행을 확인한 뒤 직접 공개하세요. `gh release verify-asset`은 공개 후 사용할 수 있습니다. Immutable Releases를 켜면 공개한 파일과 태그가 잠기므로 수정판은 새 버전으로 배포합니다.
+- **정식 빌드** 는 `v2.6.3-001` 같은 태그를 푸시할 때 시작합니다. 일반 브랜치 푸시는 검사만 실행합니다. 웹 앱과 iOS는 배포 대상에서 제외하며 앱에 포함하는 보고서 HTML은 매번 새로 생성합니다.
+- **버전 관리** 시 [pubspec.yaml](./pubspec.yaml)의 `version`에는 원본 값인 `2.6.3+993`을 유지합니다. 새 릴리스마다 [advanced_build.txt](./advanced_build.txt)의 `ADVANCED_BUILD_NUMBER = 1`에서 숫자만 올립니다. 원본 버전이 바뀌어도 번호는 계속 증가합니다. 예를 들어 원본 `2.6.4+994`에 Advanced 빌드 `2`를 적용하면 태그는 `v2.6.4-002`입니다.
+- **로컬 빌드** 와 Actions 모두 기본 Flutter 명령을 사용합니다. `--build-name`과 `--build-number`를 생략해야 Flutter가 편성 공유와 서버 요청에 쓸 원본 정보를 전달합니다. Android, iOS와 위젯, macOS, Windows, Linux 패키지에는 Advanced 번호를 적용합니다. 번호를 바꾼 뒤에는 앱을 중지하고 다시 빌드하세요.
+- **공개 전 검토** 단계에서는 Releases의 초안을 열고 태그가 가리키는 커밋과 본문에 기록된 커밋이 일치하는지 확인합니다. 빌드 로그와 첨부 파일, `SHA256SUMS`, [빌드 출처](./README.md#빌드-출처-검증)를 대조하고 각 플랫폼에서 실행을 확인한 뒤 정식 최신 릴리스로 직접 공개하세요. `gh release verify-asset`은 공개 후 사용할 수 있습니다. Immutable Releases를 켜면 공개한 파일과 태그가 잠기므로 수정판은 새 버전으로 배포합니다.
 
 #### Android 서명
 
-`Settings → Environments → android-release`에서 배포 대상을 `v*.*.*` **태그** 로 제한하고 아래 네 값을 Environment secrets에 등록합니다. 이 포크 전용 키를 사용하고 안전한 별도 장소에 백업하세요. 사용자 업데이트에는 같은 서명 키가 필요합니다.
+`Settings → Environments → android-release`에서 배포 대상을 `v*.*.*-*` **태그** 로 제한하고 아래 네 값을 Environment secrets에 등록합니다. 이 포크 전용 키를 사용하고 안전한 별도 장소에 백업하세요. 사용자 업데이트에는 같은 서명 키가 필요합니다.
 
 | 이름 | 값 |
 | --- | --- |

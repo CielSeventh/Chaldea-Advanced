@@ -211,13 +211,11 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
     if (db.settings.platform.showSystemTray) AppWindowUtil.setTray();
 
     if (db.settings.network.autoUpdateApp &&
-        !kIsWeb &&
+        AppUpdater.supported &&
         (DateTime.now().timestamp - db.settings.misc.lastLaunchTime > 7 * kSecsPerDay ||
             db.settings.misc.launchTimes % 5 == 0)) {
       await Future.delayed(const Duration(seconds: 5));
-      if ((PlatformU.isAndroid && !AppInfo.isFDroid) || DesktopUpgrader.supported) {
-        AppUpdater.backgroundUpdate();
-      }
+      AppUpdater.backgroundUpdate();
     }
     db.settings.misc.lastLaunchTime = DateTime.now().timestamp;
 

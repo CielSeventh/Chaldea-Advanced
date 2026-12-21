@@ -39,6 +39,12 @@ Android의 GitHub·Google Play·F-Droid 빌드와 iOS 빌드에서 광고 SDK를
 | Linux x64 | `-linux.tar.gz` | 실행 파일과 함께 제공되는 라이브러리도 필요합니다. |
 | Android | `-android.apk` | Chaldea Advanced 전용 키로 서명한 릴리스에만 포함됩니다. |
 
+### 버전과 업데이트
+
+`v2.6.3-001`은 원본 Chaldea 2.6.3을 반영한 Advanced의 첫 빌드입니다. 앱 정보의 `2.6.3 (001)`은 Advanced 버전이고, `Based on Chaldea 2.6.3 (993)`은 원본의 버전과 호환 빌드 번호입니다. 같은 원본 버전에서도 Advanced 번호가 올라가면 새 업데이트로 인식합니다.
+
+macOS에서는 새 버전 알림을 눌러 릴리스 페이지를 연 뒤 DMG를 받아 설치합니다.
+
 ### 원본 Chaldea와 함께 사용하기
 
 Android, macOS, iOS에서 원본 **Chaldea** 를 지우지 않고 **Chaldea Advanced** 를 별도 앱으로 설치할 수 있습니다. 원본의 ID는 `cc.narumi.chaldea`, Advanced의 ID는 `com.cielseventh.chaldeaadvanced`입니다.
@@ -54,11 +60,11 @@ Android, macOS, iOS에서 원본 **Chaldea** 를 지우지 않고 **Chaldea Adva
 설치 전에 다운로드한 파일이 **이 저장소의 해당 버전** 에서 만들어졌는지 확인할 수 있습니다. 압축을 풀거나 DMG를 열기 전에 원본 파일로 검사하세요.
 
 1. [GitHub CLI](https://cli.github.com/) 최신 버전을 설치하고 `gh auth login`으로 GitHub에 로그인합니다.
-2. 파일을 받은 폴더에서 아래 두 명령을 실행합니다. 예시의 `v2.6.3`과 파일 이름을 실제 릴리스 태그와 파일 이름으로 바꾸세요. 두 번째 명령의 `refs/tags/` 뒤에도 같은 태그를 넣습니다.
+2. 파일을 받은 폴더에서 아래 두 명령을 실행합니다. 예시의 `v2.6.3-001`과 파일 이름을 실제 릴리스 태그와 파일 이름으로 바꾸세요. 두 번째 명령의 `refs/tags/` 뒤에도 같은 태그를 넣습니다.
 
 ```sh
-gh release verify-asset v2.6.3 Chaldea-Advanced-v2.6.3-macos.dmg --repo CielSeventh/Chaldea-Advanced
-gh attestation verify Chaldea-Advanced-v2.6.3-macos.dmg --repo CielSeventh/Chaldea-Advanced --signer-workflow CielSeventh/Chaldea-Advanced/.github/workflows/deploy-github-release.yml --source-ref refs/tags/v2.6.3 --deny-self-hosted-runners
+gh release verify-asset v2.6.3-001 Chaldea-Advanced-v2.6.3-001-macos.dmg --repo CielSeventh/Chaldea-Advanced
+gh attestation verify Chaldea-Advanced-v2.6.3-001-macos.dmg --repo CielSeventh/Chaldea-Advanced --signer-workflow CielSeventh/Chaldea-Advanced/.github/workflows/deploy-github-release.yml --source-ref refs/tags/v2.6.3-001 --deny-self-hosted-runners
 ```
 
 첫 번째 명령은 GitHub에 게시된 릴리스 파일과 일치하는지 확인합니다. 두 번째 명령은 GitHub가 제공하는 러너에서 해당 태그의 [배포 워크플로](./.github/workflows/deploy-github-release.yml)가 생성한 빌드 증명을 확인합니다. 특정 커밋까지 확인하려면 두 번째 명령 끝에 `--source-digest`와 릴리스의 **빌드 커밋** 링크에서 확인한 40자리 커밋 해시를 추가하세요.
@@ -69,9 +75,9 @@ gh attestation verify Chaldea-Advanced-v2.6.3-macos.dmg --repo CielSeventh/Chald
 
 | 환경 | 명령 예시 |
 | --- | --- |
-| macOS | `shasum -a 256 Chaldea-Advanced-v2.6.3-macos.dmg` |
-| Windows PowerShell | `Get-FileHash .\Chaldea-Advanced-v2.6.3-windows.zip -Algorithm SHA256` |
-| Linux | `sha256sum Chaldea-Advanced-v2.6.3-linux.tar.gz` |
+| macOS | `shasum -a 256 Chaldea-Advanced-v2.6.3-001-macos.dmg` |
+| Windows PowerShell | `Get-FileHash .\Chaldea-Advanced-v2.6.3-001-windows.zip -Algorithm SHA256` |
+| Linux | `sha256sum Chaldea-Advanced-v2.6.3-001-linux.tar.gz` |
 
 
 
@@ -87,6 +93,8 @@ pnpm --dir web_views run build:report
 flutter pub get
 flutter run -d macos
 ```
+
+로컬 빌드도 [pubspec.yaml](./pubspec.yaml)의 원본 버전과 [advanced_build.txt](./advanced_build.txt)의 Advanced 번호를 자동으로 읽습니다. Flutter의 버전 옵션은 기본값으로 두세요.
 
 ## 원본 프로젝트와 라이선스
 
