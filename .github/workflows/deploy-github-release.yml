@@ -127,7 +127,6 @@ jobs:
         run: dart ./scripts/gen_git_info.dart
 
       - run: flutter pub get
-      # Patch may rewrite pubspec.yaml (fdroid flavor), so resolve again after.
       - run: dart ./scripts/patch_before_build.dart ${{ matrix.target }} ${{ github.ref }}
       - run: flutter pub get
 
