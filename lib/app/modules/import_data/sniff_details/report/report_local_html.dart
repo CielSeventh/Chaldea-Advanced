@@ -14,6 +14,8 @@ import 'package:chaldea/widgets/widgets.dart';
 class ReportLocalHtml {
   ReportLocalHtml._(this._file);
 
+  static const _retention = Duration(days: 7);
+
   final File _file;
 
   static Future<ReportLocalHtml> write({required String tempDir, required int userId, required String html}) async {
@@ -21,10 +23,11 @@ class ReportLocalHtml {
     await directory.create(recursive: true);
     final path = p.join(directory.path, 'chaldea-report-${const Uuid().v4()}.html');
     final partial = File('$path.part');
+    final File file;
     try {
       // Publish only complete HTML and give each report a stable path for browser reloads.
       await partial.writeAsString(html, flush: true);
-      return ReportLocalHtml._(await partial.rename(path));
+      file = await partial.rename(path);
     } catch (_) {
       try {
         await partial.delete();
@@ -32,6 +35,26 @@ class ReportLocalHtml {
         // The write may have failed before the partial file was created.
       }
       rethrow;
+    }
+    await _deleteExpired(directory);
+    return ReportLocalHtml._(file);
+  }
+
+  // Browser tabs may still reload recent reports, so only older ones are deleted.
+  static Future<void> _deleteExpired(Directory directory) async {
+    final expiredBefore = DateTime.now().subtract(_retention);
+    await for (final entity in directory.list(followLinks: false)) {
+      final name = p.basename(entity.path);
+      final isReport = name.startsWith('chaldea-report-') && (name.endsWith('.html') || name.endsWith('.html.part'));
+      if (entity is! File || !isReport) continue;
+      try {
+        if ((await entity.lastModified()).isBefore(expiredBefore)) {
+          await entity.delete();
+        }
+      } on FileSystemException catch (error) {
+        // A file in use must not block the new report. The exception text can include the account ID.
+        logger.w('Delete expired local report failed', error.runtimeType);
+      }
     }
   }
 

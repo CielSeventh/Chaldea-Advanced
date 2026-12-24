@@ -131,7 +131,10 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
     // Start remote config as early as possible, before any page reads it.
     // The cache manager dedupes and caches for the session; readers use
     // db.settings.remoteConfig directly and may see defaults until this lands.
-    unawaited(CachedApi.loadRemoteConfig());
+    // While consent is pending, _ensurePrivacyConsent loads it after the dialog.
+    if (!db.settings.display.privacy.needsConsent) {
+      unawaited(CachedApi.loadRemoteConfig());
+    }
 
     // Keep the framework's lifecycle handler so a background launch can resume frame scheduling.
     WidgetsBinding.instance.addObserver(this);
@@ -178,6 +181,7 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
     final agreed = await PrivacyConsentDialog.show(dialogContext, isUpdate: agreedBefore);
     if (kDebugMode) debugPrint('[privacy] consent dialog result: $agreed');
     await applyPrivacyConsent(agreed == true);
+    unawaited(CachedApi.loadRemoteConfig());
     rootRouter.appState.consentPending = false;
   }
 
