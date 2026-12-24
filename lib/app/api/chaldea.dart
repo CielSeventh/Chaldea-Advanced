@@ -91,22 +91,8 @@ class ChaldeaWorkerApi {
   }
 
   // to chaldea server rather worker
-  static Future<WorkerResponse?> sendFeedback({
-    String? subject,
-    String? senderName,
-    String? html,
-    String? text,
-    // <filename, bytes>
-    Map<String, Uint8List> files = const {},
-  }) {
-    var formData = FormData.fromMap({
-      'html': ?html,
-      'text': ?text,
-      'subject': ?subject,
-      'sender': ?senderName,
-      'files': [for (final file in files.entries) MultipartFile.fromBytes(file.value, filename: file.key)],
-    });
-    // return postCommon("http://localhost:8000/feedback", formData);
+  static Future<WorkerResponse?> sendFeedback({String? subject, String? senderName, String? html, String? text}) {
+    var formData = FormData.fromMap({'html': ?html, 'text': ?text, 'subject': ?subject, 'sender': ?senderName});
     return postCommon("${HostsX.apiHost}/feedback", formData);
   }
 

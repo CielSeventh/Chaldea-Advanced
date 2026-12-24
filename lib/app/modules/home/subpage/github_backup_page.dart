@@ -207,7 +207,7 @@ class _GithubBackupPageState extends State<GithubBackupPage> {
                 decoration: const InputDecoration(
                   labelText: 'token',
                   border: OutlineInputBorder(),
-                  helperText: '<repo> scope permission is required.',
+                  helperText: 'Contents (Read and write) permission is required.',
                 ),
                 obscureText: true,
                 onChanged: (s) {
@@ -295,12 +295,22 @@ class _GithubBackupPageState extends State<GithubBackupPage> {
           Center(
             child: TextButton(
               onPressed: () {
-                launch('https://github.com/settings/tokens/new?description=chaldea&scopes=repo');
+                launch('https://github.com/settings/personal-access-tokens/new?name=chaldea&contents=write');
               },
               style: kTextButtonDenseStyle,
               child: const Text('Create token for chaldea', textScaler: TextScaler.linear(0.9)),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Repository access: select only the backup repository\n'
+              'Permission: Contents (Read and write)',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          const SizedBox(height: 8),
           Text('~~~ Github docs ~~~', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
           Center(
             child: TextButton(

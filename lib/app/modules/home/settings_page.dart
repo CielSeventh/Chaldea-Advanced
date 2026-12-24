@@ -16,7 +16,6 @@ import '../root/global_fab.dart';
 import 'subpage/about_page.dart';
 import 'subpage/account_page.dart';
 import 'subpage/display_setting_page.dart';
-import 'subpage/feedback_page.dart';
 import 'subpage/game_data_page.dart';
 import 'subpage/game_server_page.dart';
 import 'subpage/network_settings.dart';
@@ -233,13 +232,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 trailing: Icon(DirectionalIcons.keyboard_arrow_forward(context)),
                 onTap: () {
                   router.popDetailAndPush(child: const PrivacyCenterPage());
-                },
-              ),
-              ListTile(
-                title: Text(S.current.about_feedback),
-                trailing: Icon(DirectionalIcons.keyboard_arrow_forward(context)),
-                onTap: () {
-                  router.popDetailAndPush(child: FeedbackPage());
                 },
               ),
               ListTile(

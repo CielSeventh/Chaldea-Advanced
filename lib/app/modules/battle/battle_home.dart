@@ -7,7 +7,6 @@ import 'package:chaldea/widgets/widgets.dart';
 
 import '../../../packages/language.dart';
 import '../home/elements/random_image.dart';
-import '../home/subpage/feedback_page.dart';
 import 'formation/formation_storage.dart';
 import 'teams/favorite_teams_page.dart';
 import 'teams/teams_query_page.dart';
@@ -157,13 +156,6 @@ class BattleHomePage extends StatelessWidget {
               leading: const Icon(Icons.bug_report),
               onTap: () {
                 launch(ChaldeaUrl.laplace('bugs'));
-              },
-            ),
-            ListTile(
-              title: Text(S.current.about_feedback),
-              leading: const Icon(Icons.message),
-              onTap: () {
-                router.pushPage(FeedbackPage());
               },
             ),
           ],

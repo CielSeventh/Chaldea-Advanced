@@ -163,17 +163,6 @@ class S {
     return Intl.message('Add Condition', name: 'add_condition', desc: '', locale: localeName, args: []);
   }
 
-  /// `Please add feedback details`
-  String get add_feedback_details_warning {
-    return Intl.message(
-      'Please add feedback details',
-      name: 'add_feedback_details_warning',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
   /// `Add Mission`
   String get add_mission {
     return Intl.message('Add Mission', name: 'add_mission', desc: '', locale: localeName, args: []);
@@ -316,11 +305,6 @@ class S {
       locale: localeName,
       args: [],
     );
-  }
-
-  /// `Attachment`
-  String get attachment {
-    return Intl.message('Attachment', name: 'attachment', desc: '', locale: localeName, args: []);
   }
 
   /// `Attack NP Rate`
@@ -508,33 +492,6 @@ class S {
     );
   }
 
-  /// `Email Developer`
-  String get auth_contact_developer_btn {
-    return Intl.message('Email Developer', name: 'auth_contact_developer_btn', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Your device UUID (please include in your message)`
-  String get auth_contact_device_uuid_hint {
-    return Intl.message(
-      'Your device UUID (please include in your message)',
-      name: 'auth_contact_device_uuid_hint',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Please provide your username and new email when contacting support`
-  String get auth_contact_required_info_hint {
-    return Intl.message(
-      'Please provide your username and new email when contacting support',
-      name: 'auth_contact_required_info_hint',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
   /// `Current Email`
   String get auth_current_email {
     return Intl.message('Current Email', name: 'auth_current_email', desc: '', locale: localeName, args: []);
@@ -642,10 +599,10 @@ class S {
     return Intl.message('Device ID', name: 'auth_device_id', desc: '', locale: localeName, args: []);
   }
 
-  /// `The current device ID is randomly generated and may not match the server record. It updates after granting privacy consent and restarting the app.`
+  /// `The current device ID is randomly generated and may not match the server record.`
   String get auth_device_id_random_hint {
     return Intl.message(
-      'The current device ID is randomly generated and may not match the server record. It updates after granting privacy consent and restarting the app.',
+      'The current device ID is randomly generated and may not match the server record.',
       name: 'auth_device_id_random_hint',
       desc: '',
       locale: localeName,
@@ -714,28 +671,6 @@ class S {
   /// `Logout`
   String get auth_logout {
     return Intl.message('Logout', name: 'auth_logout', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Contact the developer for help.`
-  String get auth_method_contact_developer_desc {
-    return Intl.message(
-      'Contact the developer for help.',
-      name: 'auth_method_contact_developer_desc',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Contact Developer`
-  String get auth_method_contact_developer_title {
-    return Intl.message(
-      'Contact Developer',
-      name: 'auth_method_contact_developer_title',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
   }
 
   /// `Verify by username and device ID.`
@@ -828,11 +763,6 @@ class S {
       locale: localeName,
       args: [],
     );
-  }
-
-  /// `Open Feedback`
-  String get auth_open_feedback {
-    return Intl.message('Open Feedback', name: 'auth_open_feedback', desc: '', locale: localeName, args: []);
   }
 
   /// `Personal Info`
@@ -2500,67 +2430,9 @@ class S {
     return Intl.message('Confirm', name: 'confirm', desc: '', locale: localeName, args: []);
   }
 
-  /// `Agree`
-  String get consent_agree {
-    return Intl.message('Agree', name: 'consent_agree', desc: '', locale: localeName, args: []);
-  }
-
-  /// `To provide optional features such as crash diagnostics and product analytics, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent or delete your account anytime in Settings → Privacy & Data.`
-  String get consent_body_optional {
-    return Intl.message(
-      'To provide optional features such as crash diagnostics and product analytics, we need your consent to process certain device information. If you disagree, these optional features stay off while everything else (including data updates and cloud backup) keeps working. You can withdraw consent or delete your account anytime in Settings → Privacy & Data.',
-      name: 'consent_body_optional',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Disagree`
-  String get consent_disagree {
-    return Intl.message('Disagree', name: 'consent_disagree', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Privacy Policy`
-  String get consent_title {
-    return Intl.message('Privacy Policy', name: 'consent_title', desc: '', locale: localeName, args: []);
-  }
-
-  /// `We have updated the Chaldea Privacy Policy. Please review and confirm the updated policy before continuing.`
-  String get consent_update_body {
-    return Intl.message(
-      'We have updated the Chaldea Privacy Policy. Please review and confirm the updated policy before continuing.',
-      name: 'consent_update_body',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Privacy Policy Updated`
-  String get consent_update_title {
-    return Intl.message('Privacy Policy Updated', name: 'consent_update_title', desc: '', locale: localeName, args: []);
-  }
-
-  /// `View Privacy Policy`
-  String get consent_view_policy {
-    return Intl.message('View Privacy Policy', name: 'consent_view_policy', desc: '', locale: localeName, args: []);
-  }
-
   /// `Consumed`
   String get consumed {
     return Intl.message('Consumed', name: 'consumed', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Contact information is not filled in`
-  String get contact_information_not_filled {
-    return Intl.message(
-      'Contact information is not filled in',
-      name: 'contact_information_not_filled',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
   }
 
   /// `Copied`
@@ -2606,22 +2478,6 @@ class S {
   /// `CE`
   String get craft_essence_short {
     return Intl.message('CE', name: 'craft_essence_short', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Crash Diagnostics`
-  String get crash_report {
-    return Intl.message('Crash Diagnostics', name: 'crash_report', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Report crash logs and device info to help fix issues.`
-  String get crash_report_desc {
-    return Intl.message(
-      'Report crash logs and device info to help fix issues.',
-      name: 'crash_report_desc',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
   }
 
   /// `You can add more accounts later in Settings`
@@ -3646,74 +3502,9 @@ class S {
     return Intl.message('Favorite Teams', name: 'favorite_teams', desc: '', locale: localeName, args: []);
   }
 
-  /// `e.g. screenshots, files.`
-  String get feedback_add_attachments {
-    return Intl.message(
-      'e.g. screenshots, files.',
-      name: 'feedback_add_attachments',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Contact information`
-  String get feedback_contact {
-    return Intl.message('Contact information', name: 'feedback_contact', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Feedback or Suggestion`
-  String get feedback_content_hint {
-    return Intl.message(
-      'Feedback or Suggestion',
-      name: 'feedback_content_hint',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Feedback form is not empty, still exit?`
-  String get feedback_form_alert {
-    return Intl.message(
-      'Feedback form is not empty, still exit?',
-      name: 'feedback_form_alert',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Please check <**FAQ**> first before sending feedback. And following detail is desired:\n- How to reproduce, expected behaviour\n- App/dataset version, device system and version\n- Attach screenshots and logs\n- provide contact info (Email) if want reply\n- DO NOT ask me why cannot find servant xxx`
-  String get feedback_info {
-    return Intl.message(
-      'Please check <**FAQ**> first before sending feedback. And following detail is desired:\n- How to reproduce, expected behaviour\n- App/dataset version, device system and version\n- Attach screenshots and logs\n- provide contact info (Email) if want reply\n- DO NOT ask me why cannot find servant xxx',
-      name: 'feedback_info',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Password recovery support — please include your username and device UUID in your message`
-  String get feedback_password_recovery_banner {
-    return Intl.message(
-      'Password recovery support — please include your username and device UUID in your message',
-      name: 'feedback_password_recovery_banner',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
   /// `Send`
   String get feedback_send {
     return Intl.message('Send', name: 'feedback_send', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Subject`
-  String get feedback_subject {
-    return Intl.message('Subject', name: 'feedback_subject', desc: '', locale: localeName, args: []);
   }
 
   /// `Body`
@@ -3857,17 +3648,6 @@ class S {
   /// `Forced Update`
   String get forced_update {
     return Intl.message('Forced Update', name: 'forced_update', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Read FAQ first about password reset then contact developer with required info.`
-  String get forgot_password_hint {
-    return Intl.message(
-      'Read FAQ first about password reset then contact developer with required info.',
-      name: 'forgot_password_hint',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
   }
 
   /// `Fou`
@@ -5776,46 +5556,9 @@ class S {
     );
   }
 
-  /// `Agree to the privacy policy to enable optional features`
-  String get privacy_agree_desc {
-    return Intl.message(
-      'Agree to the privacy policy to enable optional features',
-      name: 'privacy_agree_desc',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Privacy & Feedback`
-  String get privacy_and_feedback {
-    return Intl.message('Privacy & Feedback', name: 'privacy_and_feedback', desc: '', locale: localeName, args: []);
-  }
-
   /// `Privacy & Data`
   String get privacy_center {
     return Intl.message('Privacy & Data', name: 'privacy_center', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Contact Us`
-  String get privacy_contact {
-    return Intl.message('Contact Us', name: 'privacy_contact', desc: '', locale: localeName, args: []);
-  }
-
-  /// `We respond to privacy questions and complaints within 15 working days.`
-  String get privacy_contact_desc {
-    return Intl.message(
-      'We respond to privacy questions and complaints within 15 working days.',
-      name: 'privacy_contact_desc',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Data & Privacy`
-  String get privacy_data_switches {
-    return Intl.message('Data & Privacy', name: 'privacy_data_switches', desc: '', locale: localeName, args: []);
   }
 
   /// `Could not open settings. Please find Chaldea manually.`
@@ -5948,17 +5691,6 @@ class S {
     return Intl.message('Permission Usage', name: 'privacy_permissions', desc: '', locale: localeName, args: []);
   }
 
-  /// `Permissions & Third-Party Services`
-  String get privacy_permissions_and_services {
-    return Intl.message(
-      'Permissions & Third-Party Services',
-      name: 'privacy_permissions_and_services',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
   /// `Refer to system settings for authorization status.`
   String get privacy_permissions_intro {
     return Intl.message(
@@ -5986,16 +5718,6 @@ class S {
     return Intl.message('Privacy Policy', name: 'privacy_policy', desc: '', locale: localeName, args: []);
   }
 
-  /// `Agreed version`
-  String get privacy_policy_version {
-    return Intl.message('Agreed version', name: 'privacy_policy_version', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Third-Party SDKs`
-  String get privacy_sdk_list {
-    return Intl.message('Third-Party SDKs', name: 'privacy_sdk_list', desc: '', locale: localeName, args: []);
-  }
-
   /// `Your Rights`
   String get privacy_your_rights {
     return Intl.message('Your Rights', name: 'privacy_your_rights', desc: '', locale: localeName, args: []);
@@ -6009,22 +5731,6 @@ class S {
   /// `Expectation`
   String get probability_expectation {
     return Intl.message('Expectation', name: 'probability_expectation', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Product Analytics`
-  String get product_analytics {
-    return Intl.message('Product Analytics', name: 'product_analytics', desc: '', locale: localeName, args: []);
-  }
-
-  /// `Anonymous usage statistics to improve features.`
-  String get product_analytics_desc {
-    return Intl.message(
-      'Anonymous usage statistics to improve features.',
-      name: 'product_analytics_desc',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
   }
 
   /// `Progress`
@@ -6594,11 +6300,6 @@ class S {
     return Intl.message('Select none to skip this effect', name: 'select_skip', desc: '', locale: localeName, args: []);
   }
 
-  /// `Send email to`
-  String get send_email_to {
-    return Intl.message('Send email to', name: 'send_email_to', desc: '', locale: localeName, args: []);
-  }
-
   /// `Sending`
   String get sending {
     return Intl.message('Sending', name: 'sending', desc: '', locale: localeName, args: []);
@@ -7011,15 +6712,9 @@ class S {
     return Intl.message('Story CE', name: 'story_ce', desc: '', locale: localeName, args: []);
   }
 
-  /// `Manually added, please give feedback if anything wrong`
+  /// `Manually added`
   String get story_figure_manual_add_hint {
-    return Intl.message(
-      'Manually added, please give feedback if anything wrong',
-      name: 'story_figure_manual_add_hint',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
+    return Intl.message('Manually added', name: 'story_figure_manual_add_hint', desc: '', locale: localeName, args: []);
   }
 
   /// `Strength Status`
@@ -8110,33 +7805,6 @@ class S {
     return Intl.message(
       'CN endpoint for China mainland\nWeb app is only recommended for PC users, Mobile website is laggy and may refresh unexpectedly.',
       name: 'web_domain_choice_hint',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Withdraw Consent`
-  String get withdraw_consent {
-    return Intl.message('Withdraw Consent', name: 'withdraw_consent', desc: '', locale: localeName, args: []);
-  }
-
-  /// `After withdrawing, Chaldea will stop processing data for non-essential features (crash diagnostics and product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.`
-  String get withdraw_consent_confirm {
-    return Intl.message(
-      'After withdrawing, Chaldea will stop processing data for non-essential features (crash diagnostics and product analytics). Everything else, including data updates and cloud backup, is unaffected. You can agree again anytime.',
-      name: 'withdraw_consent_confirm',
-      desc: '',
-      locale: localeName,
-      args: [],
-    );
-  }
-
-  /// `Crash diagnostics and product analytics stop. Everything else keeps working.`
-  String get withdraw_consent_desc {
-    return Intl.message(
-      'Crash diagnostics and product analytics stop. Everything else keeps working.',
-      name: 'withdraw_consent_desc',
       desc: '',
       locale: localeName,
       args: [],

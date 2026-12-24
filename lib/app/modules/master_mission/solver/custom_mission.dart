@@ -1,7 +1,6 @@
 import 'package:flutter/scheduler.dart';
 
 import 'package:chaldea/generated/l10n.dart';
-import 'package:chaldea/packages/analysis/analysis.dart';
 import 'package:chaldea/utils/url.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
@@ -72,7 +71,6 @@ class _CustomMissionPageState extends State<CustomMissionPage> with SingleTicker
       setState(() {
         solution = s;
       });
-      AppAnalysis.instance.logEvent('mission_solve');
       SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
         if (mounted) _tabController.index = 1;
       });

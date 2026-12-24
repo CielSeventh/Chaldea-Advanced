@@ -30,7 +30,6 @@ dependencies:
     sdk: flutter
 
   alarm: ^5.10.0
-  android_id: ^1.0.0
   archive: ^4.7.1
   args: ^2.6.0
   auto_size_text: ^3.0.0
@@ -39,7 +38,6 @@ dependencies:
   carousel_slider: ^5.0.0
   catcher_2: ^2.1.0
   connectivity_plus: ^7.3.1
-  countly_flutter_np: ^26.1.0
   # cookie_jar: ^4.0.1
   # crclib: ^3.0.0
   cross_file: ^0.3.3+5

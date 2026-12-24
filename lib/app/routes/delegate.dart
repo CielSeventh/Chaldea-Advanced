@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:chaldea/models/db.dart';
 import 'package:chaldea/models/gamedata/common.dart';
-import 'package:chaldea/packages/analysis/analysis.dart';
 import 'package:chaldea/packages/method_channel/method_channel_chaldea.dart';
 import 'package:chaldea/packages/platform/platform.dart';
 import 'package:chaldea/utils/extension.dart';
@@ -175,10 +174,7 @@ class AppRouterDelegate extends RouterDelegate<RouteConfiguration>
       urlHistory.add(url);
     }
     notifyListeners();
-    final view = AppAnalysis.instance.startView(url ?? child?.runtimeType.toString());
-    final result = await page.completer.future;
-    AppAnalysis.instance.stopView(view);
-    return result;
+    return await page.completer.future;
   }
 
   Future<T?> pushPage<T extends Object?>(Widget child, {dynamic arguments, bool? detail, bool popDetail = false}) {

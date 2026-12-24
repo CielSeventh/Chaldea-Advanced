@@ -8,7 +8,6 @@ const String kAppName = 'Chaldea Advanced';
 const String kPackageName = 'com.cielseventh.chaldeaadvanced';
 const String kPackageNameFDroid = '$kPackageName.fdroid';
 const String kUserDataFilename = 'userdata.json';
-const String kSupportTeamEmailAddress = 'support@chaldea.center';
 const String kICPFilingNumberWeb = '浙ICP备2026091702号-1';
 const String kICPFilingNumberApp = '浙ICP备2026091702号-3A';
 const String kAppLegalese =

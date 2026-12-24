@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 class CatcherUtil {
   CatcherUtil._();
 
-  static Catcher2Options getOptions({String? logPath, ReportHandler? feedbackHandler}) {
+  static Catcher2Options getOptions({String? logPath}) {
     return Catcher2Options(
       // when error occurs when building:
       // DialogReportMode will keep generating error and you can do nothing
@@ -20,11 +20,9 @@ class CatcherUtil {
         if (!kIsWeb && logPath != null) _StacktraceHandler(FileHandler(File(logPath)), 50),
         _StacktraceHandler(ConsoleHandler(), 50),
         // ToastHandler(),
-        ?feedbackHandler,
       ],
       handleSilentError: false,
       filterFunction: CatcherUtil.reportFilter,
-      handlerTimeout: 12000, // feedbackHandler is a little slow
     );
   }
 

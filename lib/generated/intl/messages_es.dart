@@ -73,7 +73,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "active_skill": MessageLookupByLibrary.simpleMessage("Active Skill"),
     "active_skill_short": MessageLookupByLibrary.simpleMessage("Active"),
     "add": MessageLookupByLibrary.simpleMessage("Añadir"),
-    "add_feedback_details_warning": MessageLookupByLibrary.simpleMessage("Por favor, agregue sus comentarios"),
     "add_to_blacklist": MessageLookupByLibrary.simpleMessage("Añadir a la lista negra"),
     "ap": MessageLookupByLibrary.simpleMessage("AP"),
     "ap_efficiency": MessageLookupByLibrary.simpleMessage("AP rate"),
@@ -89,7 +88,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "attach_help": MessageLookupByLibrary.simpleMessage(
       "Si tienes problemas para seleccionar desde Imágenes, utiliza Archivos en su lugar",
     ),
-    "attachment": MessageLookupByLibrary.simpleMessage("Archivo adjunto"),
     "auth_email_not_received_hint": MessageLookupByLibrary.simpleMessage(
       "¿No recibiste el código? Revisa tu carpeta de spam o añádenos a tu lista de permitidos, luego reenvía.",
     ),
@@ -142,9 +140,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "command_code": MessageLookupByLibrary.simpleMessage("Command Code"),
     "confirm": MessageLookupByLibrary.simpleMessage("Confirmar"),
     "consumed": MessageLookupByLibrary.simpleMessage("Consumido"),
-    "contact_information_not_filled": MessageLookupByLibrary.simpleMessage(
-      "La información de contacto no está completa",
-    ),
     "copied": MessageLookupByLibrary.simpleMessage("Copiado"),
     "copy": MessageLookupByLibrary.simpleMessage("Copiar"),
     "copy_plan_menu": MessageLookupByLibrary.simpleMessage("Copiar Plan de..."),
@@ -225,17 +220,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "failed": MessageLookupByLibrary.simpleMessage("Falló"),
     "faq": MessageLookupByLibrary.simpleMessage("FAQ"),
     "favorite": MessageLookupByLibrary.simpleMessage("Favorito"),
-    "feedback_add_attachments": MessageLookupByLibrary.simpleMessage("Ej. capturas de pantalla, archivos"),
-    "feedback_contact": MessageLookupByLibrary.simpleMessage("Información de contacto"),
-    "feedback_content_hint": MessageLookupByLibrary.simpleMessage("Comentarios o Sugerencias"),
-    "feedback_form_alert": MessageLookupByLibrary.simpleMessage(
-      "El formulario de comentarios no está vacío, ¿todavía existe?",
-    ),
-    "feedback_info": MessageLookupByLibrary.simpleMessage(
-      "Consulte las <**FAQ**> antes de enviar comentarios. Los siguientes detalles son deseados:\n- Cómo reproducir el problema, comportamiento esperado\n- Versión de la aplicación/conjunto de datos, sistema del dispositivo y versión\n- Adjunte capturas de pantalla y registros\n- Es mejor proporcionar información de contacto (por ejemplo, correo electrónico)",
-    ),
     "feedback_send": MessageLookupByLibrary.simpleMessage("Enviar"),
-    "feedback_subject": MessageLookupByLibrary.simpleMessage("Asunto"),
     "ffo_body": MessageLookupByLibrary.simpleMessage("Cuerpo"),
     "ffo_crop": MessageLookupByLibrary.simpleMessage("Cortar"),
     "ffo_head": MessageLookupByLibrary.simpleMessage("Cabeza"),
@@ -501,7 +486,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "select_item_title": MessageLookupByLibrary.simpleMessage("Seleccionar Objeto"),
     "select_lang": MessageLookupByLibrary.simpleMessage("Selecciona un idioma"),
     "select_plan": MessageLookupByLibrary.simpleMessage("Seleccionar Plan"),
-    "send_email_to": MessageLookupByLibrary.simpleMessage("Enviar el correo a"),
     "sending": MessageLookupByLibrary.simpleMessage("Enviando"),
     "sending_failed": MessageLookupByLibrary.simpleMessage("Envío fallido"),
     "sent": MessageLookupByLibrary.simpleMessage("Enviado"),

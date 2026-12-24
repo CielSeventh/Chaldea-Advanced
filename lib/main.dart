@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -11,17 +10,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:chaldea/app/tools/app_window.dart';
 import 'package:chaldea/packages/home_widget.dart';
 
-import 'app/app.dart';
 import 'app/chaldea.dart';
 import 'app/modules/common/blank_page.dart';
 import 'app/modules/home/bootstrap/startup_failed_page.dart';
 import 'models/db.dart';
-import 'packages/analysis/analysis.dart';
 import 'packages/network.dart';
 import 'packages/packages.dart';
 import 'packages/split_route/split_route.dart';
 import 'utils/catcher/catcher_util.dart';
-import 'utils/catcher/server_feedback_handler.dart';
 import 'utils/http_override.dart';
 import 'utils/notification.dart';
 import 'utils/utils.dart';
@@ -35,27 +31,10 @@ void main() async {
     await db.paths.initRootPath();
     await _initiateCommon();
     await db.initiate();
-    final privacy = db.settings.display.privacy;
-    rootRouter.appState.consentPending = privacy.needsConsent;
-    if (privacy.consentSatisfied && privacy.analyticsEnabled) {
-      AppAnalysis.instance.initiate();
-    }
     // Silent migration of legacy Worker tokens now runs in
     // _ChaldeaState.afterFirstLayout() — after the first frame renders, so the
     // user never sees a black screen and the app stays interactive.
-    catcherOptions = CatcherUtil.getOptions(
-      logPath: db.paths.crashLogForCatcher,
-      feedbackHandler: ServerFeedbackHandler(
-        requireConsent: true,
-        screenshotController: db.runtimeData.screenshotController,
-        screenshotPath: joinPaths(db.paths.tempDir, 'crash.jpg'),
-        attachments: [db.paths.appLog, db.paths.crashLog, db.paths.userDataPath],
-        onGenerateAttachments: () => {
-          'userdata.memory.json': Uint8List.fromList(utf8.encode(jsonEncode(db.userData))),
-          'settings.memory.json': Uint8List.fromList(utf8.encode(jsonEncode(db.settings))),
-        },
-      ),
-    );
+    catcherOptions = CatcherUtil.getOptions(logPath: db.paths.crashLogForCatcher);
   } catch (e, s) {
     initError = e;
     initStack = s;

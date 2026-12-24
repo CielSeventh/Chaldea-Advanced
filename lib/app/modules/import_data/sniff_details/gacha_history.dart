@@ -338,7 +338,7 @@ class _SniffGachaHistoryState extends State<SniffGachaHistory> {
           children.add(GachaBanner(imageId: _gacha.imageId, region: widget.region));
         }
         if (gacha?.userAdded == true) {
-          children.add(const Text('这是由用户标记的卡池，若存在错误请反馈。', textAlign: TextAlign.center));
+          children.add(const Text('这是由用户标记的卡池。', textAlign: TextAlign.center));
         }
         final dupGachas = List<MstGacha>.of(_imageIdMap[_gacha.imageId] ?? []);
         dupGachas.remove(_gacha);

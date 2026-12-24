@@ -49,7 +49,7 @@ class _LoggerWrap {
 
   /// Console-only log, never written to the log file. Use it for expected and
   /// self-healing failures (e.g. image download retries), which would only
-  /// pollute the log files that get attached to feedback reports.
+  /// pollute the log files.
   void console(dynamic message) {
     print(message);
   }

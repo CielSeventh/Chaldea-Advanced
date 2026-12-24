@@ -1,7 +1,11 @@
+import 'dart:convert';
 import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 
+import 'package:chaldea/app/api/chaldea.dart';
 import 'package:chaldea/app/api/chaldea_server.dart';
 import 'package:chaldea/app/app.dart';
 import 'package:chaldea/app/modules/auth/login_page.dart';
@@ -12,7 +16,7 @@ import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/api/api.dart';
 import 'package:chaldea/models/models.dart';
 import 'package:chaldea/packages/logger.dart';
-import 'package:chaldea/utils/catcher/server_feedback_handler.dart';
+import 'package:chaldea/packages/network.dart';
 import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
@@ -710,7 +714,17 @@ class _TeamsQueryPageState extends State<TeamsQueryPage> with SearchableListStat
 class ReportTeamDialog extends StatefulWidget {
   final UserBattleData record;
   final bool isMyTeam;
-  const ReportTeamDialog({super.key, required this.record, required this.isMyTeam});
+  final Future<WorkerResponse?> Function(String subject, String html) sendReport;
+
+  const ReportTeamDialog({super.key, required this.record, required this.isMyTeam, this.sendReport = _sendTeamReport});
+
+  static Future<WorkerResponse?> _sendTeamReport(String subject, String html) async {
+    if (kDebugMode) {
+      print('skip sending team report in debug mode');
+      return WorkerResponse();
+    }
+    return ChaldeaWorkerApi.sendFeedback(subject: subject, senderName: 'Team Report', html: html);
+  }
 
   @override
   State<ReportTeamDialog> createState() => _ReportTeamDialogState();
@@ -772,9 +786,9 @@ class _ReportTeamDialogState extends State<ReportTeamDialog> {
     }
 
     try {
-      String subject = '[Team] ${reason.substring2(0, 20)}';
+      if (network.unavailable) throw S.current.error_no_internet;
 
-      final handler = ServerFeedbackHandler(emailTitle: subject, senderName: 'Team Report');
+      String subject = '[Team] ${reason.substring2(0, 20)}';
 
       final buffer = StringBuffer();
       final quest = db.gameData.quests[record.questId];
@@ -786,12 +800,14 @@ class _ReportTeamDialogState extends State<ReportTeamDialog> {
         "War: ${quest?.war?.longName.setMaxLines(1)}",
         "ID: ${record.id}",
         "Uploader: ${record.username}",
-        "Reporter: ${db.settings.secrets.user.name}",
+        if (db.settings.secrets.isLoggedIn) "Reporter: ${db.settings.secrets.user.name}",
         "Reason:\n$reason",
       ], '\n');
 
-      final result = await showEasyLoading(() => handler.handle(FeedbackReport(null, buffer.toString()), null));
-      if (!result) {
+      final body = const HtmlEscape().convert(buffer.toString()).replaceAll('\n', '<br/>');
+      final response = await showEasyLoading(() => widget.sendReport(subject, '<h3>Body</h3>$body'));
+      if (response == null || response.hasError) {
+        logger.e('team report rejected', response?.fullMessage);
         throw S.current.sending_failed;
       }
       EasyLoading.showSuccess(S.current.sent);

@@ -415,10 +415,6 @@ DisplaySettings _$DisplaySettingsFromJson(Map json) => $checkedCreate('DisplaySe
     enableMouseDrag: $checkedConvert('enableMouseDrag', (v) => v as bool? ?? true),
     globalSelection: $checkedConvert('globalSelection', (v) => v as bool? ?? false),
     forceEdgeSwipePopGesture: $checkedConvert('forceEdgeSwipePopGesture', (v) => v as bool? ?? false),
-    privacy: $checkedConvert(
-      'privacy',
-      (v) => v == null ? null : PrivacySetting.fromJson(Map<String, dynamic>.from(v as Map)),
-    ),
     showDebugFab: $checkedConvert('showDebugFab', (v) => v as bool? ?? false),
   );
   return val;
@@ -447,7 +443,6 @@ Map<String, dynamic> _$DisplaySettingsToJson(DisplaySettings instance) => <Strin
   'enableMouseDrag': instance.enableMouseDrag,
   'globalSelection': instance.globalSelection,
   'forceEdgeSwipePopGesture': instance.forceEdgeSwipePopGesture,
-  'privacy': instance.privacy.toJson(),
   'showDebugFab': instance.showDebugFab,
 };
 
@@ -506,25 +501,6 @@ const _$GalleryIconSizeEnumMap = {
   GalleryIconSize.small: 'small',
   GalleryIconSize.medium: 'medium',
   GalleryIconSize.large: 'large',
-};
-
-PrivacySetting _$PrivacySettingFromJson(Map json) => $checkedCreate('PrivacySetting', json, ($checkedConvert) {
-  final val = PrivacySetting(
-    accepted: $checkedConvert('accepted', (v) => v as bool? ?? false),
-    acceptedVersion: $checkedConvert('acceptedVersion', (v) => (v as num?)?.toInt() ?? 0),
-    consentAsked: $checkedConvert('consentAsked', (v) => v as bool? ?? false),
-    crashReportEnabled: $checkedConvert('crashReportEnabled', (v) => v as bool? ?? true),
-    analyticsEnabled: $checkedConvert('analyticsEnabled', (v) => v as bool? ?? true),
-  );
-  return val;
-});
-
-Map<String, dynamic> _$PrivacySettingToJson(PrivacySetting instance) => <String, dynamic>{
-  'accepted': instance.accepted,
-  'acceptedVersion': instance.acceptedVersion,
-  'consentAsked': instance.consentAsked,
-  'crashReportEnabled': instance.crashReportEnabled,
-  'analyticsEnabled': instance.analyticsEnabled,
 };
 
 PrivacyPermissionDeclaration _$PrivacyPermissionDeclarationFromJson(Map json) =>

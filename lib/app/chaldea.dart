@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 
@@ -29,7 +28,6 @@ import '../packages/network.dart';
 import '../packages/platform/platform.dart';
 import 'app.dart';
 import 'modules/auth/change_email_page.dart';
-import 'modules/home/subpage/privacy_center_page.dart';
 import 'routes/parser.dart';
 import 'tools/app_window.dart';
 
@@ -131,10 +129,7 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
     // Start remote config as early as possible, before any page reads it.
     // The cache manager dedupes and caches for the session; readers use
     // db.settings.remoteConfig directly and may see defaults until this lands.
-    // While consent is pending, _ensurePrivacyConsent loads it after the dialog.
-    if (!db.settings.display.privacy.needsConsent) {
-      unawaited(CachedApi.loadRemoteConfig());
-    }
+    unawaited(CachedApi.loadRemoteConfig());
 
     // Keep the framework's lifecycle handler so a background launch can resume frame scheduling.
     WidgetsBinding.instance.addObserver(this);
@@ -158,40 +153,12 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
     }
   }
 
-  Future<void> _ensurePrivacyConsent(BuildContext context) async {
-    final privacy = db.settings.display.privacy;
-    final agreedBefore = privacy.accepted;
-    final needAsk = privacy.needsConsent;
-    if (kDebugMode) {
-      debugPrint(
-        '[privacy] accepted=${privacy.accepted} version=${privacy.acceptedVersion}'
-        '/$kPrivacyPolicyVersion asked=${privacy.consentAsked} needAsk=$needAsk',
-      );
-    }
-    if (!needAsk) {
-      rootRouter.appState.consentPending = false;
-      if (privacy.consentSatisfied) {
-        final wasDebugOn = AppInfo.isDebugOn;
-        await AppInfo.onConsentGranted(db.paths.appPath);
-        if (wasDebugOn != AppInfo.isDebugOn) db.notifyAppUpdate();
-      }
-      return;
-    }
-    final dialogContext = router.navigatorKey.currentContext ?? kAppKey.currentContext ?? context;
-    final agreed = await PrivacyConsentDialog.show(dialogContext, isUpdate: agreedBefore);
-    if (kDebugMode) debugPrint('[privacy] consent dialog result: $agreed');
-    await applyPrivacyConsent(agreed == true);
-    unawaited(CachedApi.loadRemoteConfig());
-    rootRouter.appState.consentPending = false;
-  }
-
   @override
   void afterFirstLayout(BuildContext context) async {
     AppWindowUtil.setAlwaysOnTop();
     if (PlatformU.isWindows) {
       MethodChannelChaldea.setWindowPos();
     }
-    await _ensurePrivacyConsent(context);
 
     // Silent migration of legacy Worker tokens runs in the background after the
     // first frame. No overlay/mask — users can interact with the app while it
@@ -294,11 +261,11 @@ class _ChaldeaState extends State<Chaldea> with AfterLayoutMixin, WidgetsBinding
           content: Text(
             Language.isZH
                 ? '您尚未绑定邮箱。未绑定邮箱时：\n\n'
-                      '• 忘记密码后无法通过邮箱找回，需联系管理员手动重置\n'
+                      '• 忘记密码后无法通过邮箱找回\n'
                       '• 可能错过重要的服务器通知\n\n'
                       '建议尽快绑定邮箱以保障账号安全。'
                 : 'You have not bound an email yet. Without an email:\n\n'
-                      '• Password recovery is impossible if forgotten — you must contact admin for manual reset\n'
+                      '• You cannot recover a forgotten password by email\n'
                       '• You may miss critical server notifications\n\n'
                       'Binding an email is strongly recommended for account security.',
           ),

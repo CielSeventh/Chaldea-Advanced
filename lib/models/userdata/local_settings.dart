@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -525,8 +523,6 @@ class DisplaySettings {
   bool globalSelection;
   bool forceEdgeSwipePopGesture;
 
-  PrivacySetting privacy;
-
   bool showDebugFab;
 
   DisplaySettings({
@@ -552,11 +548,9 @@ class DisplaySettings {
     this.enableMouseDrag = true,
     this.globalSelection = false,
     this.forceEdgeSwipePopGesture = false,
-    PrivacySetting? privacy,
     this.showDebugFab = false,
   }) : sortedSvtTabs = sortedSvtTabs?.nonNulls.toList() ?? List.of(SvtTab.values),
        hideSvtPlanDetails = hideSvtPlanDetails?.nonNulls.toList() ?? [],
-       privacy = privacy ?? PrivacySetting(),
        galleries = galleries ?? {} {
     validateSvtTabs();
   }
@@ -575,37 +569,6 @@ class DisplaySettings {
   factory DisplaySettings.fromJson(Map<String, dynamic> data) => _$DisplaySettingsFromJson(data);
 
   Map<String, dynamic> toJson() => _$DisplaySettingsToJson(this);
-}
-
-const int kPrivacyPolicyVersion = 1;
-
-/// Always on: the dialog appears whenever consent is missing or the accepted version is stale.
-const bool kPrivacyConsentEnabled = kDebugMode || true;
-
-@JsonSerializable()
-class PrivacySetting {
-  bool accepted;
-  int acceptedVersion;
-  bool consentAsked;
-  bool crashReportEnabled;
-  bool analyticsEnabled;
-
-  PrivacySetting({
-    this.accepted = false,
-    this.acceptedVersion = 0,
-    this.consentAsked = false,
-    this.crashReportEnabled = true,
-    this.analyticsEnabled = true,
-  });
-
-  bool get needsConsent =>
-      kPrivacyConsentEnabled && (accepted ? acceptedVersion != kPrivacyPolicyVersion : !consentAsked);
-
-  bool get consentSatisfied => !kPrivacyConsentEnabled || (accepted && acceptedVersion == kPrivacyPolicyVersion);
-
-  factory PrivacySetting.fromJson(Map<String, dynamic> data) => _$PrivacySettingFromJson(data);
-
-  Map<String, dynamic> toJson() => _$PrivacySettingToJson(this);
 }
 
 enum PrivacyPermissionGroup { network, files, photos, phone, notifications, install, advertising, other }

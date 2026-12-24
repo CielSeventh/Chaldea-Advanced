@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:android_id/android_id.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -201,24 +200,6 @@ class AppInfo {
       _debugOn = false;
     }
     logger.t('Unique ID: $_uuid');
-  }
-
-  /// No-op outside Android; only SSAID requires consent.
-  static Future<void> onConsentGranted(String appPath) async {
-    if (!PlatformU.isAndroid) return;
-    final originId = await const AndroidId().getId();
-    if (originId?.isNotEmpty != true) return;
-    deviceParams['androidId'] = originId;
-    final derived = _deriveDeviceUuid(originId!);
-    if (_storedUuid == derived) return;
-    _applyStoredUuid(derived);
-    await _uuidFile(appPath).writeAsString(derived);
-    // The startup marker may have been checked against a temporary random ID.
-    await _finishUniqueId(appPath);
-  }
-
-  static void onConsentWithdrawn() {
-    deviceParams.remove('androidId');
   }
 
   static void initiateForTest({String version = '9.9.9', String buildNumber = '9999'}) {

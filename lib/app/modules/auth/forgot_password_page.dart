@@ -5,7 +5,6 @@ import 'package:chaldea/app/api/chaldea_server.dart';
 import 'package:chaldea/app/app.dart';
 import 'package:chaldea/app/modules/auth/login_page.dart';
 import 'package:chaldea/app/modules/auth/validators.dart';
-import 'package:chaldea/app/modules/home/subpage/feedback_page.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
 import 'package:chaldea/packages/app_info.dart';
@@ -210,8 +209,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             _buildEmailResetCard(),
             const SizedBox(height: 16),
             _buildDeviceVerifyCard(),
-            const SizedBox(height: 16),
-            _buildContactDeveloperCard(),
           ],
         ),
       ),
@@ -357,6 +354,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 8),
+        ListTile(
+          dense: true,
+          contentPadding: .zero,
+          title: Text(S.current.auth_device_id),
+          subtitle: Text(AppInfo.uuid, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+          trailing: IconButton(
+            icon: const Icon(Icons.copy, size: 18),
+            onPressed: () => copyToClipboard(AppInfo.uuid, toast: true),
+          ),
+        ),
+        const SizedBox(height: 8),
         FormInput(
           hint: S.current.auth_device_id,
           prefixIcon: Icons.devices_outlined,
@@ -455,38 +463,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             ),
           ),
         ],
-      ],
-    );
-  }
-
-  Widget _buildContactDeveloperCard() {
-    return _MethodCard(
-      icon: Icons.support_agent_outlined,
-      title: S.current.auth_method_contact_developer_title,
-      desc: S.current.auth_method_contact_developer_desc,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(
-            S.current.auth_contact_required_info_hint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
-          ),
-        ),
-        ListTile(
-          dense: true,
-          contentPadding: .zero,
-          title: Text(S.current.auth_contact_device_uuid_hint),
-          subtitle: Text(AppInfo.uuid, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
-          trailing: IconButton(
-            icon: const Icon(Icons.copy, size: 18),
-            onPressed: () => copyToClipboard(AppInfo.uuid, toast: true),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SecondaryButton(
-          label: S.current.auth_open_feedback,
-          onPressed: () => router.push(child: FeedbackPage(prefilledContext: {'source': 'forgot_password'})),
-        ),
       ],
     );
   }

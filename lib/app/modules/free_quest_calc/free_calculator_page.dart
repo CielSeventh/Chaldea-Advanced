@@ -7,7 +7,6 @@ import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:chaldea/app/app.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
-import 'package:chaldea/packages/analysis/analysis.dart';
 import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
@@ -307,7 +306,6 @@ class _FreeQuestCalcPageState extends State<FreeQuestCalcPage> with SingleTicker
       });
       _planExpandedQuests.clear();
       _efficiencyExpandedQuests.clear();
-      AppAnalysis.instance.logEvent('free_calc');
       // if change tab index immediately, the second tab won't re-render
       SchedulerBinding.instance.addPostFrameCallback((timeStamp) {
         if (!mounted) return;

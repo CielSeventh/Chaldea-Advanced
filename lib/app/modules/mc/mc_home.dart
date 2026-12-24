@@ -26,7 +26,6 @@ class MooncellToolsPage extends StatelessWidget {
 - App 语言需设置为 **简体中文**, 首选翻译语言需设置为 **国服(简体中文)->日服(日本語)->其他** !!! 否则翻译将会出错
 - 导出结果可能存在错误或未解析的地方，请检查并完善后再编辑至wiki网站
 - 使用前请确保使用最新版app
-- 若存在错误，请积极反馈
 - 前往文档查看本页最新内容: <https://docs.chaldea.center/zh/guide/mooncell>
 """),
           ),

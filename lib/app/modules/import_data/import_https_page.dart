@@ -13,7 +13,6 @@ import 'package:sliver_tools/sliver_tools.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/gamedata/mst_data.dart';
 import 'package:chaldea/models/models.dart';
-import 'package:chaldea/packages/analysis/analysis.dart';
 import 'package:chaldea/packages/language.dart';
 import 'package:chaldea/packages/packages.dart';
 import 'package:chaldea/utils/utils.dart';
@@ -92,7 +91,7 @@ class ImportHttpPageState extends State<ImportHttpPage> {
   Future<void> loadOrSave() async {
     try {
       if (widget.toploginText != null) {
-        _loadCapture(utf8.encode(widget.toploginText!), logEvent: true, sourceRegion: widget.region);
+        _loadCapture(utf8.encode(widget.toploginText!), sourceRegion: widget.region);
         await FilePlus(tmpPath).create(recursive: true);
         await FilePlus(tmpPath).writeAsString(widget.toploginText!);
       } else if (widget.mstData != null) {
@@ -102,7 +101,7 @@ class ImportHttpPageState extends State<ImportHttpPage> {
         if (file.existsSync()) {
           final bytes = await file.readAsBytes();
           if (!mounted || mstData != null) return;
-          _loadCapture(bytes, logEvent: false);
+          _loadCapture(bytes);
           setState(() {});
         }
       }
@@ -1046,7 +1045,7 @@ class ImportHttpPageState extends State<ImportHttpPage> {
         }
       }
       if (bytes == null || !mounted) return;
-      _loadCapture(bytes, logEvent: true);
+      _loadCapture(bytes);
       await FilePlus(tmpPath).create(recursive: true);
       await FilePlus(tmpPath).writeAsBytes(bytes);
     } catch (e, s) {
@@ -1064,15 +1063,10 @@ class ImportHttpPageState extends State<ImportHttpPage> {
     }
   }
 
-  void _loadCapture(List<int> bytes, {required bool logEvent, Region? sourceRegion}) {
+  void _loadCapture(List<int> bytes, {Region? sourceRegion}) {
     final topLogin = FateTopLogin.fromBytes(bytes);
     if (!topLogin.isSuccess('login')) {
       throw const FormatException('This is not login data');
-    }
-    if (logEvent) {
-      AppAnalysis.instance.logEvent("import_toplogin", {
-        "region": (sourceRegion ?? topLogin.region)?.upper ?? "unknown",
-      });
     }
     _setCapture(
       topLogin.mstData,

@@ -61,11 +61,7 @@ class _TdDmgOptionsTabState extends State<TdDmgOptionsTab> {
 
   Widget buildOptions() {
     List<Widget> children = [
-      Text(
-        'Testing, feedback/suggestion welcomed!\n测试中，欢迎反馈&建议！',
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
+      Text('Testing\n测试中', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
     ];
     children.add(DividerWithTitle(title: S.current.enemy));
     final enemy = options.enemy;

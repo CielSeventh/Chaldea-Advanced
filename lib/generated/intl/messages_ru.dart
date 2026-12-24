@@ -109,7 +109,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ad": MessageLookupByLibrary.simpleMessage("Ad"),
     "add": MessageLookupByLibrary.simpleMessage("Добавить"),
     "add_condition": MessageLookupByLibrary.simpleMessage("Добавить условие"),
-    "add_feedback_details_warning": MessageLookupByLibrary.simpleMessage("Пожалуйста, добавьте детали обратной связи"),
     "add_mission": MessageLookupByLibrary.simpleMessage("Добавить Миссию"),
     "add_to_blacklist": MessageLookupByLibrary.simpleMessage("Добавить в черный список"),
     "additional_enemy": MessageLookupByLibrary.simpleMessage("Дополнительный враг"),
@@ -137,7 +136,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "attach_help": MessageLookupByLibrary.simpleMessage(
       "Если у вас возникли проблемы с выбором изображений, используйте вместо них файлы",
     ),
-    "attachment": MessageLookupByLibrary.simpleMessage("Вложение"),
     "attack_np_rate": MessageLookupByLibrary.simpleMessage("Восполнение NP от Атак"),
     "auth_data_hints": MessageLookupByLibrary.simpleMessage(
       "Подсказки: - userId здесь не является кодом друга, который вы видели на странице входа / друга - НЕ передавайте указанные ключи или скриншоты другим лицам!!! - выберите один из следующих методов импорта",
@@ -283,7 +281,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "condition": MessageLookupByLibrary.simpleMessage("Condition"),
     "confirm": MessageLookupByLibrary.simpleMessage("Подтвердить"),
     "consumed": MessageLookupByLibrary.simpleMessage("Использовано"),
-    "contact_information_not_filled": MessageLookupByLibrary.simpleMessage("Контактная информация не заполнена"),
     "copied": MessageLookupByLibrary.simpleMessage("Скопировано"),
     "copy": MessageLookupByLibrary.simpleMessage("Копировать"),
     "copy_plan_menu": MessageLookupByLibrary.simpleMessage("Копировать План из..."),
@@ -480,15 +477,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "favorite": MessageLookupByLibrary.simpleMessage("Избранное"),
     "favorite_all_shown_svt": MessageLookupByLibrary.simpleMessage("Добавить в изобранное всех показанных слуг"),
     "favorite_teams": MessageLookupByLibrary.simpleMessage("Избранные команды"),
-    "feedback_add_attachments": MessageLookupByLibrary.simpleMessage("например, скриншоты, файлы."),
-    "feedback_contact": MessageLookupByLibrary.simpleMessage("Контактная информация"),
-    "feedback_content_hint": MessageLookupByLibrary.simpleMessage("Отзыв или предложение"),
-    "feedback_form_alert": MessageLookupByLibrary.simpleMessage("Форма обратной связи не пуста, все равно выйти?"),
-    "feedback_info": MessageLookupByLibrary.simpleMessage(
-      "Перед отправкой отзыва ознакомьтесь с разделом <**FAQ**>. Желательны следующие сведения:\n- Как воспроизвести проблему, ожидаемое поведение\n- Версия приложения/набора данных, версия системы устройства\n- Приложите скриншоты и журналы\n- Укажите контактную информацию (адрес электронной почты), если хотите получить ответ\n- НЕ спрашивайте, почему не могу найти слугу xxx",
-    ),
     "feedback_send": MessageLookupByLibrary.simpleMessage("Отправить"),
-    "feedback_subject": MessageLookupByLibrary.simpleMessage("Subject"),
     "ffo_body": MessageLookupByLibrary.simpleMessage("Тело"),
     "ffo_crop": MessageLookupByLibrary.simpleMessage("Обрезка"),
     "ffo_head": MessageLookupByLibrary.simpleMessage("Голова"),
@@ -513,9 +502,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "force_enable_np_se": MessageLookupByLibrary.simpleMessage("Force Enable NP S.E."),
     "force_instant_death": MessageLookupByLibrary.simpleMessage("Вызвать Смерть"),
     "forced_update": MessageLookupByLibrary.simpleMessage("Принудительное обновление"),
-    "forgot_password_hint": MessageLookupByLibrary.simpleMessage(
-      "Сначала прочтите FAQ о сбросе пароля, а затем свяжитесь с разработчиком и предоставьте необходимую информацию..",
-    ),
     "foukun": MessageLookupByLibrary.simpleMessage("Фоу"),
     "fq_plan_decimal_hint": MessageLookupByLibrary.simpleMessage(
       "Десятые не отображаются, возможна погрешность ±1 между отображаемым результатом и рассчитанным результатом.",
@@ -961,7 +947,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "select_servant": MessageLookupByLibrary.simpleMessage("Выберите Слугу"),
     "select_skill": MessageLookupByLibrary.simpleMessage("Выберите Навык"),
     "select_skip": MessageLookupByLibrary.simpleMessage("Выберите нет, чтобы пропустить этот эффект."),
-    "send_email_to": MessageLookupByLibrary.simpleMessage("Отправить электронное письмо по адресу"),
     "sending": MessageLookupByLibrary.simpleMessage("Отправка"),
     "sending_failed": MessageLookupByLibrary.simpleMessage("Отправка не удалась"),
     "sent": MessageLookupByLibrary.simpleMessage("Отправленно"),
@@ -1034,9 +1019,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "start": MessageLookupByLibrary.simpleMessage("Начать"),
     "statistics_title": MessageLookupByLibrary.simpleMessage("Статистика"),
     "story_ce": MessageLookupByLibrary.simpleMessage("CE из стории"),
-    "story_figure_manual_add_hint": MessageLookupByLibrary.simpleMessage(
-      "Добавлено вручную. Пожалуйста, сообщите, если что-то не так.",
-    ),
+    "story_figure_manual_add_hint": MessageLookupByLibrary.simpleMessage("Добавлено вручную"),
     "strength_status": MessageLookupByLibrary.simpleMessage("Статус силы"),
     "sub_attribute_advantage": MessageLookupByLibrary.simpleMessage("Преимущество податрибута"),
     "success": MessageLookupByLibrary.simpleMessage("Успех"),
