@@ -163,6 +163,7 @@ class _SimulationPreviewState extends State<SimulationPreview> {
         formation: options.formation,
         quest: questPhase,
         playerRegion: settings.playerRegion,
+        useCustomSvtIcon: true,
         onChanged: () {
           if (mounted) setState(() {});
         },

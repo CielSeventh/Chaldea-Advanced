@@ -33,6 +33,7 @@ class ServantSelector extends StatelessWidget {
   final bool enableEdit;
   final ValueNotifier<String?> hovered;
   final PreferPlayerSvtDataSource? playerSvtSource;
+  final bool useCustomSvtIcon;
 
   final String? Function(PlayerSvtData playerSvtData)? svtInfoBuilder;
   final String? Function(SvtEquipData equip, SvtEquipTarget target)? ceInfoBuilder;
@@ -48,6 +49,7 @@ class ServantSelector extends StatelessWidget {
     this.enableEdit = true,
     required this.hovered,
     this.playerSvtSource,
+    this.useCustomSvtIcon = false,
     this.svtInfoBuilder,
     this.ceInfoBuilder,
   });
@@ -76,7 +78,7 @@ class ServantSelector extends StatelessWidget {
     }
     Widget svtIcon = GameCardMixin.cardIconBuilder(
       context: context,
-      icon: playerSvtData.dispSvt?.ascendIcon(playerSvtData.limitCount) ?? Atlas.common.emptySvtIcon,
+      icon: _getSvtIcon() ?? Atlas.common.emptySvtIcon,
       width: 80,
       aspectRatio: 132 / 144,
       text: svtInfo,
@@ -177,6 +179,24 @@ class ServantSelector extends StatelessWidget {
         ),
       ),
     );
+
+    if (useCustomSvtIcon) {
+      final dispSvt = playerSvtData.dispSvt;
+      children.add(
+        SizedBox(
+          height: 18,
+          child: AutoSizeText(
+            dispSvt == null ? '-' : _getStageText(dispSvt),
+            maxLines: 1,
+            minFontSize: 10,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            textScaleFactor: 0.9,
+            style: dispSvt == null ? notSelectedStyle : null,
+          ),
+        ),
+      );
+    }
     children.add(const SizedBox(height: 8));
 
     // ce icon
@@ -304,6 +324,22 @@ class ServantSelector extends StatelessWidget {
       padding: const EdgeInsets.all(2),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: children),
     );
+  }
+
+  String? _getSvtIcon() {
+    final svt = playerSvtData.svt;
+    final isNpc = playerSvtData.supportType == SupportSvtType.npc;
+    if (useCustomSvtIcon && svt != null && !isNpc && !playerSvtData.transformVal) {
+      final customIcon = db.userData.customSvtIcon[svt.collectionNo];
+      if (customIcon != null) return customIcon;
+    }
+    return playerSvtData.dispSvt?.ascendIcon(playerSvtData.limitCount);
+  }
+
+  String _getStageText(Servant svt) {
+    final costume = svt.getCostume(playerSvtData.limitCount);
+    if (costume != null) return costume.lName.l.setMaxLines(1);
+    return '${S.current.ascension_stage_short} ${playerSvtData.limitCount}';
   }
 
   Future<void> _confirmGrandSvt(BuildContext context, Servant selectedSvt) async {

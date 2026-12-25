@@ -14,6 +14,7 @@ class TeamSetupCard extends StatefulWidget {
   final bool showEmptyBackup;
   final VoidCallback? onChanged;
   final PreferPlayerSvtDataSource? playerSvtSource;
+  final bool useCustomSvtIcon;
   final String? Function(PlayerSvtData playerSvtData)? svtInfoBuilder;
   final String? Function(SvtEquipData equip, SvtEquipTarget target)? ceInfoBuilder;
 
@@ -26,6 +27,7 @@ class TeamSetupCard extends StatefulWidget {
     this.showEmptyBackup = true,
     this.onChanged,
     this.playerSvtSource,
+    this.useCustomSvtIcon = false,
     this.svtInfoBuilder,
     this.ceInfoBuilder,
   });
@@ -74,6 +76,7 @@ class _TeamSetupCardState extends State<TeamSetupCard> {
                     playerRegion: widget.playerRegion,
                     questPhase: widget.quest,
                     playerSvtSource: widget.playerSvtSource,
+                    useCustomSvtIcon: widget.useCustomSvtIcon,
                     onChanged: () {
                       if (mounted) setState(() {});
                       widget.onChanged?.call();
