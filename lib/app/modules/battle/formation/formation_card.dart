@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import 'package:auto_size_text/auto_size_text.dart';
+
 import 'package:chaldea/app/app.dart';
 import 'package:chaldea/app/battle/models/battle.dart';
 import 'package:chaldea/models/gamedata/mst_data.dart';
@@ -20,6 +24,7 @@ class FormationCard extends StatelessWidget {
   final bool showMysticCode;
   final bool showAllMysticCodeIcon;
   final bool fadeOutMysticCode;
+  final bool useCustomSvtIcon;
   final String? Function(SvtSaveData? storedData)? svtInfoBuilder;
   final String? Function(SvtEquipSaveData? equip, SvtEquipTarget target)? ceInfoBuilder;
 
@@ -33,6 +38,7 @@ class FormationCard extends StatelessWidget {
     this.showMysticCode = true,
     this.showAllMysticCodeIcon = false,
     this.fadeOutMysticCode = false,
+    this.useCustomSvtIcon = false,
     this.svtInfoBuilder,
     this.ceInfoBuilder,
   });
@@ -73,8 +79,20 @@ class FormationCard extends StatelessWidget {
       transformSvt = db.gameData.servantsById[svt?.script?.transformInfo?.saveTransform];
     }
     final basicSvt = db.gameData.entities[storedData?.svtId];
-    String? svtIconUrl = (transformSvt ?? svt)?.ascendIcon(storedData!.limitCount) ?? basicSvt?.icon;
-    if (storedData?.supportType == SupportSvtType.npc) svtIconUrl = GameCardMixin.unBordered(svtIconUrl);
+    final dispSvt = transformSvt ?? svt;
+    final isNpc = storedData?.supportType == SupportSvtType.npc;
+    String? svtIconUrl;
+    if (useCustomSvtIcon && svt != null && svt.collectionNo > 0 && transformSvt == null && !isNpc) {
+      svtIconUrl = svt.customIcon;
+    } else {
+      svtIconUrl = dispSvt?.ascendIcon(storedData!.limitCount);
+    }
+    svtIconUrl ??= basicSvt?.icon;
+    if (isNpc) svtIconUrl = GameCardMixin.unBordered(svtIconUrl);
+    String? stageText;
+    if (useCustomSvtIcon && dispSvt != null) {
+      stageText = dispSvt.getStageText(storedData!.limitCount).setMaxLines(1);
+    }
     Widget svtIcon = GameCardMixin.cardIconBuilder(
       context: context,
       icon: svtIconUrl ?? Atlas.common.emptySvtIcon,
@@ -91,6 +109,7 @@ class FormationCard extends StatelessWidget {
       onTap: () async {
         final data = await PlayerSvtData.fromStoredData(storedData);
         if (data.svt == null) return;
+        data.keepStageIcon = !useCustomSvtIcon;
         router.pushPage(
           ServantOptionEditPage(
             playerSvtData: data,
@@ -103,18 +122,23 @@ class FormationCard extends StatelessWidget {
       },
     );
 
+    final isSupport = storedData?.supportType.isSupport == true;
+    Widget? extraSettingIcon;
+    if (storedData?.customPassives.isNotEmpty == true ||
+        storedData?.allowedExtraSkills.isNotEmpty == true ||
+        storedData?.classBoardData?.isNotEmpty == true) {
+      extraSettingIcon = db.getIconImage(AssetURL.i.buffIcon(302), width: 18, aspectRatio: 1);
+    }
+
     List<Widget> extraInfoIcons = [
-      if (storedData?.customPassives.isNotEmpty == true ||
-          storedData?.allowedExtraSkills.isNotEmpty == true ||
-          storedData?.classBoardData?.isNotEmpty == true)
-        db.getIconImage(AssetURL.i.buffIcon(302), width: 18, aspectRatio: 1),
-      if (storedData?.supportType.isSupport != true && userSvtCollections?[storedData?.svtId]?.isReachBondLimit == true)
+      if (extraSettingIcon != null && stageText == null) extraSettingIcon,
+      if (!isSupport && userSvtCollections?[storedData?.svtId]?.isReachBondLimit == true)
         db.getIconImage(
           'https://static.atlasacademy.io/file/aa-fgo-extract-jp/Battle/Common/CommonUIAtlas/img_bond_category.png',
           width: 16,
           aspectRatio: 1,
         ),
-      if (storedData?.supportType.isSupport == true)
+      if (isSupport)
         storedData?.supportType == SupportSvtType.npc
             ? Opacity(opacity: 0.6, child: db.getIconImage(AssetURL.i.items(12), width: 18, aspectRatio: 1))
             : db.getIconImage(AssetURL.i.items(12), width: 24, aspectRatio: 1),
@@ -126,22 +150,28 @@ class FormationCard extends StatelessWidget {
         grandSvtIcon = db.getIconImage(SvtClassX.clsIcon(grandClassId, 5), width: 24, aspectRatio: 1);
       }
     }
-    if (extraInfoIcons.isNotEmpty || grandSvtIcon != null) {
+    if (extraInfoIcons.isNotEmpty || grandSvtIcon != null || stageText != null) {
+      final overlays = <Widget>[
+        if (grandSvtIcon != null) Positioned(top: -1, left: -1, child: grandSvtIcon),
+        if (extraInfoIcons.isNotEmpty)
+          Positioned.fill(
+            top: -5,
+            right: -5,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: extraInfoIcons,
+            ),
+          ),
+        if (extraSettingIcon != null && stageText != null)
+          Positioned(top: isSupport ? 14 : 2, right: -2, child: extraSettingIcon),
+        if (stageText != null) buildStageText(context, stageText),
+      ];
       svtIcon = Stack(
         clipBehavior: Clip.none,
         children: [
           svtIcon,
-          if (grandSvtIcon != null) Positioned(top: -1, left: -1, child: grandSvtIcon),
-          if (extraInfoIcons.isNotEmpty)
-            Positioned.fill(
-              top: -5,
-              right: -5,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: extraInfoIcons,
-              ),
-            ),
+          if (useCustomSvtIcon) scaleWithIcon(minWidth: 64, children: overlays) else ...overlays,
         ],
       );
     }
@@ -174,6 +204,45 @@ class FormationCard extends StatelessWidget {
       child: child,
     );
     return Flexible(flex: 10, child: child);
+  }
+
+  /// Shrinks [children] together with the servant icon once it is narrower than [minWidth].
+  /// Must be a child of the icon's [Stack].
+  static Widget scaleWithIcon({required double minWidth, required List<Widget> children}) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = max(constraints.maxWidth, minWidth);
+            return FittedBox(
+              child: SizedBox(
+                width: width,
+                height: width * 144 / 132,
+                child: Stack(clipBehavior: Clip.none, children: children),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// One line near the top of a servant icon. Must be a child of [scaleWithIcon].
+  static Widget buildStageText(BuildContext context, String text) {
+    return Positioned(
+      top: 4,
+      left: 2,
+      right: 2,
+      child: Center(
+        child: ImageWithText.paintOutline(
+          context: context,
+          textStyle: const TextStyle(fontSize: 11, height: 1, fontWeight: FontWeight.w500),
+          shadowSize: 3,
+          builder: (style) =>
+              AutoSizeText(text, maxLines: 1, minFontSize: 8, overflow: TextOverflow.ellipsis, style: style),
+        ),
+      ),
+    );
   }
 
   Widget _buildCeIcon(BuildContext context, SvtSaveData? storedData, SvtEquipTarget equipTarget) {

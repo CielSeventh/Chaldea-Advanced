@@ -1,14 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:chaldea/app/battle/models/user.dart';
+import 'package:chaldea/app/modules/battle/formation/formation_card.dart';
 import 'package:chaldea/app/modules/bond/solver/results.dart';
 import 'package:chaldea/app/modules/bond/solver/solver.dart';
 import 'package:chaldea/app/tools/gamedata_loader.dart';
 import 'package:chaldea/generated/l10n.dart';
 import 'package:chaldea/models/models.dart';
+import 'package:chaldea/widgets/widgets.dart';
 
 void main() {
   setUpAll(() async {
@@ -77,6 +78,16 @@ void main() {
   });
 }
 
+void checkResultCard(Servant svt) {
+  final iconUrl = svt.collectionNo > 0 ? svt.customIcon : svt.ascendIcon(4);
+  final cardIcon = find.descendant(
+    of: find.byType(FormationCard),
+    matching: find.byWidgetPredicate((widget) => widget is CachedImage && widget.imageUrl == iconUrl),
+  );
+  expect(cardIcon, findsOneWidget);
+  expect(find.text(S.current.ascension_stage_value(4)), findsWidgets);
+}
+
 Future<void> checkResults(WidgetTester tester, int id, String level, String next, {int? extraServant}) async {
   final keys = db.curUser.servants.keys.toSet();
   final before = jsonEncode(db.curUser);
@@ -142,6 +153,8 @@ Future<void> checkResults(WidgetTester tester, int id, String level, String next
     checkProfile();
     expect(find.text('Lv.$level'), findsOneWidget);
     if (extraServant != null) expect(find.text('Lv.5/10'), findsOneWidget);
+    final svt = db.gameData.servantsById[id];
+    if (svt != null) checkResultCard(svt);
     expect(find.text('–'), findsNWidgets(extraServant == null ? 5 : 4));
   }
   await tester.tap(find.text('Lv.$level'));

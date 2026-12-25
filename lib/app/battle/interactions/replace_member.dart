@@ -58,7 +58,7 @@ class _ReplaceMemberSelectionDialogState extends State<ReplaceMemberSelectionDia
                 context: context,
                 jumpToDetail: false,
                 width: 56,
-                overrideIcon: svt.niceSvt!.ascendIcon(svt.limitCount),
+                overrideIcon: svt.playerIcon,
               ),
               onTap: () {
                 onFieldSelection = svt;
@@ -90,7 +90,7 @@ class _ReplaceMemberSelectionDialogState extends State<ReplaceMemberSelectionDia
                 context: context,
                 jumpToDetail: false,
                 width: 56,
-                overrideIcon: svt.niceSvt!.ascendIcon(svt.limitCount),
+                overrideIcon: svt.playerIcon,
               ),
               onTap: () {
                 backupSelection = svt;

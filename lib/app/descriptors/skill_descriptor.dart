@@ -764,7 +764,7 @@ mixin _SkillDescriptorMixin {
             CenterWidgetSpan(
               child: svt.iconBuilder(context: context, width: 36, overrideIcon: overrideIcon),
             ),
-            TextSpan(text: ' ${S.current.ascension_stage_short} $limitCount  '),
+            TextSpan(text: ' ${S.current.ascension_stage_value(limitCount)}  '),
           ]);
         } else {
           spans.addAll([
@@ -775,7 +775,7 @@ mixin _SkillDescriptorMixin {
                 router.push(url: Routes.servantI(svtId));
               },
             ),
-            TextSpan(text: ' ${S.current.ascension_stage_short} $limitCount  '),
+            TextSpan(text: ' ${S.current.ascension_stage_value(limitCount)}  '),
           ]);
         }
       }

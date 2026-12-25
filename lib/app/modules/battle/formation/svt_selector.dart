@@ -9,6 +9,7 @@ import 'package:chaldea/models/models.dart';
 import 'package:chaldea/utils/utils.dart';
 import 'package:chaldea/widgets/widgets.dart';
 
+import 'formation_card.dart';
 import 'svt_option_editor.dart';
 
 class _DragSvtData {
@@ -33,7 +34,6 @@ class ServantSelector extends StatelessWidget {
   final bool enableEdit;
   final ValueNotifier<String?> hovered;
   final PreferPlayerSvtDataSource? playerSvtSource;
-  final bool useCustomSvtIcon;
 
   final String? Function(PlayerSvtData playerSvtData)? svtInfoBuilder;
   final String? Function(SvtEquipData equip, SvtEquipTarget target)? ceInfoBuilder;
@@ -49,7 +49,6 @@ class ServantSelector extends StatelessWidget {
     this.enableEdit = true,
     required this.hovered,
     this.playerSvtSource,
-    this.useCustomSvtIcon = false,
     this.svtInfoBuilder,
     this.ceInfoBuilder,
   });
@@ -61,6 +60,8 @@ class ServantSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     List<Widget> children = [];
 
+    final dispSvt = playerSvtData.dispSvt;
+    final stageText = dispSvt?.getStageText(playerSvtData.limitCount).setMaxLines(1);
     TextStyle notSelectedStyle = TextStyle(color: Theme.of(context).textTheme.bodySmall?.color);
 
     // svt icon
@@ -78,7 +79,7 @@ class ServantSelector extends StatelessWidget {
     }
     Widget svtIcon = GameCardMixin.cardIconBuilder(
       context: context,
-      icon: _getSvtIcon() ?? Atlas.common.emptySvtIcon,
+      icon: playerSvtData.displayIcon ?? Atlas.common.emptySvtIcon,
       width: 80,
       aspectRatio: 132 / 144,
       text: svtInfo,
@@ -95,12 +96,22 @@ class ServantSelector extends StatelessWidget {
       alignment: Alignment.topCenter,
       children: [
         svtIcon,
-        if (playerSvtData.supportType.isSupport)
-          Positioned(top: -5, right: -5, child: db.getIconImage(AssetURL.i.items(12), width: 32, aspectRatio: 1)),
-        if (playerSvtData.customPassives.isNotEmpty ||
-            playerSvtData.allowedExtraSkills.isNotEmpty ||
-            playerSvtData.classBoardData.isNotEmpty)
-          Positioned(top: -5, child: db.getIconImage(AssetURL.i.buffIcon(302), width: 24, aspectRatio: 1)),
+        FormationCard.scaleWithIcon(
+          minWidth: 80,
+          children: [
+            if (playerSvtData.supportType.isSupport)
+              Positioned(top: -5, right: -5, child: db.getIconImage(AssetURL.i.items(12), width: 32, aspectRatio: 1)),
+            if (playerSvtData.customPassives.isNotEmpty ||
+                playerSvtData.allowedExtraSkills.isNotEmpty ||
+                playerSvtData.classBoardData.isNotEmpty)
+              Positioned(
+                top: playerSvtData.supportType.isSupport ? 22 : 2,
+                right: 1,
+                child: db.getIconImage(AssetURL.i.buffIcon(302), width: 20, aspectRatio: 1),
+              ),
+            if (stageText != null) FormationCard.buildStageText(context, stageText),
+          ],
+        ),
       ],
     );
 
@@ -170,7 +181,7 @@ class ServantSelector extends StatelessWidget {
       SizedBox(
         height: 18,
         child: AutoSizeText(
-          playerSvtData.dispSvt?.lBattleName(playerSvtData.limitCount).l ?? S.current.servant,
+          dispSvt?.lBattleName(playerSvtData.limitCount).l ?? S.current.servant,
           maxLines: 1,
           minFontSize: 10,
           textAlign: TextAlign.center,
@@ -180,23 +191,6 @@ class ServantSelector extends StatelessWidget {
       ),
     );
 
-    if (useCustomSvtIcon) {
-      final dispSvt = playerSvtData.dispSvt;
-      children.add(
-        SizedBox(
-          height: 18,
-          child: AutoSizeText(
-            dispSvt == null ? '-' : _getStageText(dispSvt),
-            maxLines: 1,
-            minFontSize: 10,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            textScaleFactor: 0.9,
-            style: dispSvt == null ? notSelectedStyle : null,
-          ),
-        ),
-      );
-    }
     children.add(const SizedBox(height: 8));
 
     // ce icon
@@ -324,22 +318,6 @@ class ServantSelector extends StatelessWidget {
       padding: const EdgeInsets.all(2),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: children),
     );
-  }
-
-  String? _getSvtIcon() {
-    final svt = playerSvtData.svt;
-    final isNpc = playerSvtData.supportType == SupportSvtType.npc;
-    if (useCustomSvtIcon && svt != null && !isNpc && !playerSvtData.transformVal) {
-      final customIcon = db.userData.customSvtIcon[svt.collectionNo];
-      if (customIcon != null) return customIcon;
-    }
-    return playerSvtData.dispSvt?.ascendIcon(playerSvtData.limitCount);
-  }
-
-  String _getStageText(Servant svt) {
-    final costume = svt.getCostume(playerSvtData.limitCount);
-    if (costume != null) return costume.lName.l.setMaxLines(1);
-    return '${S.current.ascension_stage_short} ${playerSvtData.limitCount}';
   }
 
   Future<void> _confirmGrandSvt(BuildContext context, Servant selectedSvt) async {

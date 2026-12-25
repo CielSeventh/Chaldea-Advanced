@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:chaldea/app/api/atlas.dart';
 import 'package:chaldea/app/battle/functions/battle_point_calc.dart';
 import 'package:chaldea/app/battle/functions/function_executor.dart';
@@ -46,6 +48,21 @@ class BattleServantData {
     } else {
       return niceEnemy!.lShownName;
     }
+  }
+
+  int startLimitCount = 4;
+
+  String? get playerIcon {
+    final baseSvt = playerSvtData!.svt!;
+    if (playerSvtData!.usesStageIcon || niceSvt!.id != baseSvt.id) {
+      return niceSvt!.ascendIcon(limitCount);
+    }
+    final startHides = ConstData.getSvtLimitHides(baseSvt.id, startLimitCount);
+    final currentHides = ConstData.getSvtLimitHides(baseSvt.id, limitCount);
+    if (!listEquals(startHides, currentHides)) {
+      return niceSvt!.ascendIcon(limitCount);
+    }
+    return baseSvt.customIcon;
   }
 
   int get limitCount => isPlayer ? playerSvtData!.limitCount : niceEnemy!.limit.useLimitCount;
@@ -224,6 +241,7 @@ class BattleServantData {
     );
     svt
       ..playerSvtData = settings
+      ..startLimitCount = settings.limitCount
       ..uniqueId = uniqueId
       ..niceSvt = psvt
       ..svtId = psvt.id
@@ -2817,6 +2835,7 @@ class BattleServantData {
       ..niceSvt = niceSvt
       ..svtAi = svtAi
       ..playerSvtData = playerSvtData?.copy()
+      ..startLimitCount = startLimitCount
       ..fieldIndex = fieldIndex
       ..deckIndex = deckIndex
       ..uniqueId = uniqueId

@@ -518,7 +518,7 @@ class Servant extends BasicServant {
     }
     int ascension = db.userData.svtAscensionIcon;
     if (db.userData.svtAscensionIcon == -1 && isUserSvt) {
-      ascension = currentAscension ?? status.cur.ascension;
+      ascension = currentAscension ?? db.curUser.servants[collectionNo]?.cur.ascension ?? 0;
     }
     if (ascensionImage.isNotEmpty && isCollectionSvt) {
       final limits = ascensionImage.where((e) => e.limitCount == ascension).toList();
@@ -714,6 +714,10 @@ class Servant extends BasicServant {
     final costume = getCostume(limit);
     if (costume != null) return costume.lName.l.setMaxLines(1);
     return '${S.current.costume} $limit';
+  }
+
+  String getStageText(int limitCount) {
+    return getCostume(limitCount)?.lName.l ?? S.current.ascension_stage_value(limitCount);
   }
 
   T? getAscended<T>(

@@ -64,7 +64,9 @@ class _BattleSvtDetailState extends State<BattleSvtDetail> with SingleTickerProv
   }
 
   Widget _sliverBuilder(BuildContext context) {
-    final icon = svt.niceEnemy?.icon ?? svt.niceSvt?.ascendIcon(svt.limitCount, bordered: false);
+    final icon = svt.isPlayer
+        ? GameCardMixin.unBordered(svt.playerIcon)
+        : svt.niceEnemy?.icon ?? svt.niceSvt?.ascendIcon(svt.limitCount, bordered: false);
     return SliverAppBar(
       title: AutoSizeText(svt.lBattleName, maxLines: 1),
       actions: [_popupButton],
@@ -130,7 +132,7 @@ class _BattleSvtDetailState extends State<BattleSvtDetail> with SingleTickerProv
       leading: (svt.niceEnemy ?? svt.niceSvt)?.iconBuilder(
         context: context,
         width: 72,
-        overrideIcon: svt.niceSvt?.ascendIcon(svt.limitCount),
+        overrideIcon: svt.isPlayer ? svt.playerIcon : svt.niceSvt?.ascendIcon(svt.limitCount),
         option: ImageWithTextOption(
           errorWidget: (context, url, error) => CachedImage(imageUrl: Atlas.common.unknownEnemyIcon),
         ),
@@ -544,7 +546,7 @@ class BattleSvtAvatar extends StatelessWidget {
     children.add(
       Positioned.fill(
         child: CachedImage(
-          imageUrl: svt.isPlayer ? svt.niceSvt?.ascendIcon(svt.limitCount) : svt.niceEnemy?.icon,
+          imageUrl: svt.isPlayer ? svt.playerIcon : svt.niceEnemy?.icon,
           height: size,
           aspectRatio: aspectRatio,
           cachedOption: CachedImageOption(

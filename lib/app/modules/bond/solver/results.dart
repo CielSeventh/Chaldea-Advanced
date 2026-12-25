@@ -349,6 +349,7 @@ class BondSolverResultsTab extends StatelessWidget {
                       formation: _previewFormation(team),
                       questPhase: quest,
                       showMysticCode: false,
+                      useCustomSvtIcon: true,
                       svtInfoBuilder: (_) => null,
                       ceInfoBuilder: (_, _) => null,
                     ),

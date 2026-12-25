@@ -32,6 +32,7 @@
   "ascension_short": "靈基",
   "ascension_stage": "再臨階段",
   "ascension_stage_short": "階段",
+  "ascension_stage_value": "階段 {limitCount}",
   "ascension_up": "靈基再臨",
   "atlas_load": "讀取",
   "attach_from_files": "從文件選取",

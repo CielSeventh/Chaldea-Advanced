@@ -267,7 +267,7 @@ class _CombatActionSelectorState extends State<CombatActionSelector> {
       context: context,
       // width: tdWidth,
       height: cardSize,
-      overrideIcon: svt.niceSvt!.ascendIcon(svt.limitCount),
+      overrideIcon: svt.playerIcon,
       jumpToDetail: false,
     );
     tdIcon = Stack(

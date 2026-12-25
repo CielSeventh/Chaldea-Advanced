@@ -276,6 +276,17 @@ class S {
     return Intl.message('Stage', name: 'ascension_stage_short', desc: '', locale: localeName, args: []);
   }
 
+  /// `Stage {limitCount}`
+  String ascension_stage_value(Object limitCount) {
+    return Intl.message(
+      'Stage $limitCount',
+      name: 'ascension_stage_value',
+      desc: '',
+      locale: localeName,
+      args: [limitCount],
+    );
+  }
+
   /// `Ascension`
   String get ascension_up {
     return Intl.message('Ascension', name: 'ascension_up', desc: '', locale: localeName, args: []);

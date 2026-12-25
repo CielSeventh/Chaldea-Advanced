@@ -270,7 +270,7 @@ class TdDmgSolver {
     for (final svtId in options.supports) {
       final svt = db.gameData.servantsById[svtId];
       if (svt == null) continue;
-      final sdata = PlayerSvtData.svt(svt);
+      final sdata = PlayerSvtData.svt(svt)..keepStageIcon = true;
       sdata.updateRankUps(region: options.region);
       BattleServantData support = await BattleServantData.fromPlayerSvtData(
         sdata,
@@ -357,7 +357,7 @@ class TdDmgSolver {
   }
 
   PlayerSvtData? getSvtData(Servant svt, int limitCount) {
-    final data = PlayerSvtData.svt(svt);
+    final data = PlayerSvtData.svt(svt)..keepStageIcon = true;
     data.extraPassives = svt.extraPassive.toList();
     if (options.usePlayerSvt == PreferPlayerSvtDataSource.none) {
       data.lv = options.svtLv == SvtLv.maxLv ? svt.lvMax : options.svtLv.lv!;

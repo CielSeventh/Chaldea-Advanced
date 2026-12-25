@@ -481,9 +481,7 @@ class _ServantOptionEditPageState extends State<ServantOptionEditPage> {
 
   Widget _header(BuildContext context) {
     final growCurve = dispSvt.growCurveForLimit(playerSvtData.limitCount);
-    final ascensionText =
-        dispSvt.getCostume(playerSvtData.limitCount)?.lName.l ??
-        '${S.current.ascension_stage_short} ${playerSvtData.limitCount}';
+    final ascensionText = dispSvt.getStageText(playerSvtData.limitCount);
     final atk = (growCurve.atk.getOrNull(playerSvtData.lv - 1) ?? 0) + playerSvtData.atkFou,
         hp = (growCurve.hp.getOrNull(playerSvtData.lv - 1) ?? 0) + playerSvtData.hpFou;
     return CustomTile(
@@ -491,7 +489,7 @@ class _ServantOptionEditPageState extends State<ServantOptionEditPage> {
         context: context,
         height: 72,
         jumpToDetail: true,
-        overrideIcon: dispSvt.ascendIcon(playerSvtData.limitCount),
+        overrideIcon: playerSvtData.displayIcon,
         option: ImageWithTextOption(
           errorWidget: (context, url, error) => CachedImage(imageUrl: Atlas.common.unknownEnemyIcon),
         ),

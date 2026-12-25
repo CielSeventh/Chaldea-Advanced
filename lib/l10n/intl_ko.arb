@@ -31,6 +31,7 @@
   "ascension_short": "영기",
   "ascension_stage": "재림 단계",
   "ascension_stage_short": "단계",
+  "ascension_stage_value": "{limitCount}재림",
   "ascension_up": "영기재림",
   "atlas_load": "로드",
   "attach_from_files": "파일에서",

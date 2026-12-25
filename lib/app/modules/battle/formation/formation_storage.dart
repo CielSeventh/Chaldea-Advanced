@@ -171,7 +171,7 @@ class _FormationEditorState extends State<FormationEditor>
         if (team.quest != null) buildQuest(team.quest!),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: FormationCard(formation: formation),
+          child: FormationCard(formation: formation, useCustomSvtIcon: true),
         ),
         if (!sorting) buildActions(index, team),
       ],

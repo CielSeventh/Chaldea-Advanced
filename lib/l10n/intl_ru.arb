@@ -31,6 +31,7 @@
   "ascension_short": "Вознес",
   "ascension_stage": "Этап Вознесение",
   "ascension_stage_short": "Этап",
+  "ascension_stage_value": "Этап {limitCount}",
   "ascension_up": "Вознесение",
   "atlas_load": "Загрузить",
   "attach_from_files": "Из Файлов",

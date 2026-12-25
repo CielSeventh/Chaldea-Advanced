@@ -44,8 +44,19 @@ class PlayerSvtData {
   List<int> cardStrengthens = [0, 0, 0, 0, 0];
   List<CommandCode?> commandCodes = [null, null, null, null, null];
 
+  bool keepStageIcon = false;
+
   bool grandSvt = false;
   ClassBoardStatisticsData classBoardData = ClassBoardStatisticsData();
+
+  bool get usesStageIcon {
+    return keepStageIcon || supportType == SupportSvtType.npc || (svt != null && svt!.collectionNo <= 0);
+  }
+
+  String? get displayIcon {
+    if (usesStageIcon || transformVal) return dispSvt?.ascendIcon(limitCount);
+    return svt?.customIcon;
+  }
 
   PlayerSvtData.base();
 
@@ -362,6 +373,7 @@ class PlayerSvtData {
       ..supportType = supportType
       ..cardStrengthens = cardStrengthens.toList()
       ..commandCodes = commandCodes.toList()
+      ..keepStageIcon = keepStageIcon
       ..grandSvt = grandSvt
       ..classBoardData = classBoardData.copy();
   }

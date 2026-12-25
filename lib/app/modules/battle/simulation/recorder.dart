@@ -938,7 +938,7 @@ class BattleRecorderPanelBase extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FormationCard(formation: team.toFormationData(), showAllMysticCodeIcon: true),
+            FormationCard(formation: team.toFormationData(), showAllMysticCodeIcon: true, useCustomSvtIcon: true),
             // TeamSetupCard(
             //   onFieldSvts: team.onFieldSvtDataList,
             //   backupSvts: team.backupSvtDataList,
@@ -1438,7 +1438,8 @@ extension BattleSvtDataUI on BattleServantData {
     ImageWithTextOption? option,
     bool showGrandSvt = true,
   }) {
-    final icon = niceEnemy?.icon ?? niceSvt?.ascendIcon(limitCount) ?? Atlas.common.unknownEnemyIcon;
+    final svtIcon = isPlayer ? playerIcon : niceEnemy?.icon ?? niceSvt?.ascendIcon(limitCount);
+    final icon = svtIcon ?? Atlas.common.unknownEnemyIcon;
     onTap ??= () => router.pushPage(BattleSvtDetail(svt: this, battleData: battleData));
     option = ImageWithTextOption(
       errorWidget: (context, url, error) => CachedImage(imageUrl: Atlas.common.unknownEnemyIcon),
