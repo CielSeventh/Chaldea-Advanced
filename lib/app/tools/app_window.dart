@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show AppExitType;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:tray_manager/tray_manager.dart';
@@ -76,6 +79,12 @@ class AppWindowUtil {
       final confirm = await SimpleConfirmDialog(title: Text(S.current.general_close))
           .showDialog(kAppKey.currentContext!);
       if (confirm != true) return;
+    }
+    if (PlatformU.isMacOS) {
+      // macOS treats exit(0) as a crash and restores an outdated window frame on the next launch.
+      // An open save panel rejects this request without a reply, so keep the window and its close listener.
+      unawaited(ServicesBinding.instance.exitApplication(AppExitType.required));
+      return;
     }
     closeWindow();
     exit(0);
